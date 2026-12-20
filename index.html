@@ -881,7 +881,7 @@ const api = {
     if (REAL) {
       // Edge Function "verify-member" checks the username against the JAKDF Discord server (bot) and creates the account.
       const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'register' } });
-      if (error) return { error: 'errNet' };
+      if (error) return { error: 'errNet', detail: (error.name || '') + ': ' + (error.message || '') + (error.context && error.context.status ? ' (HTTP ' + error.context.status + ')' : '') };
       if (data && data.error) return { error: data.error };
       logEvent('register', username); return { ok: true };
     }
@@ -897,7 +897,7 @@ const api = {
     }
     if (REAL) {
       const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'login' } });
-      if (error) return { error: 'errNet' };
+      if (error) return { error: 'errNet', detail: (error.name || '') + ': ' + (error.message || '') + (error.context && error.context.status ? ' (HTTP ' + error.context.status + ')' : '') };
       if (data && data.error) return { error: data.error };
       logEvent('login', username); return { ok: true };
     }
@@ -939,7 +939,7 @@ function form(t, mode) {
     try { r = mode === 'register' ? await api.register(user, pass) : await api.login(user, pass); }
     catch (e) { r = { error: 'errNet' }; }
     busy = false; btn.disabled = false; btn.textContent = mode === 'register' ? t.submitReg : t.submitLogin;
-    if (r.error) { show('err', t[r.error]); return; }
+    if (r.error) { show('err', t[r.error] + (r.detail ? '  [' + r.detail + ']' : '')); return; }
     draft.pass = ''; draft.pass2 = '';
     setMsg('ok', t.ok); render();
     window.dispatchEvent(new CustomEvent('jakdf:verified'));
