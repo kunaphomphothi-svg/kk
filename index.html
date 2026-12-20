@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,7 +50,7 @@ dl div,dl{margin:12px 0}dt{font-weight:700;border-top:1px solid var(--edge);padd
 </head>
 <body>
 <header>
-<div class="row" style="justify-content:space-between"><h2>JAKDF Personnel Archive</h2><div class="row"><select id="lang" aria-label="Language"><option value="1">ไทย</option><option value="0">English</option><option value="2">日本語</option></select><button id="theme" aria-label="Theme">◐</button></div></div>
+<div class="row" style="justify-content:space-between"><h2>JAKDF Personnel Archive</h2><div class="row"><select id="lang" aria-label="Language"><option value="0">English</option><option value="1">ไทย</option><option value="2">日本語</option></select><button id="theme" aria-label="Theme">◐</button></div></div>
 <nav id="nav"></nav>
 </header>
 <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>JAKDF PERSONNEL ARCHIVE ✦ UNOFFICIAL FAN PROJECT ✦ OPERATIONAL RECORD ✦</span><span>JAKDF PERSONNEL ARCHIVE ✦ UNOFFICIAL FAN PROJECT ✦ OPERATIONAL RECORD ✦</span></div></div>
@@ -60,7 +60,7 @@ dl div,dl{margin:12px 0}dt{font-weight:700;border-top:1px solid var(--edge);padd
 <script type="text/plain" data-boot>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let L=1,au=false,open=true,q='',ft='',so='name',cat='',view={x:0,y:0,k:1};
+let L=0,au=false,open=true,q='',ft='',so='name',cat='',view={x:0,y:0,k:1};
 const t=v=>Array.isArray(v)?v[L]:v;
 const W={home:['Dashboard','หน้าหลัก','ホーム'],personnel:['Personnel','บุคลากร','隊員名簿'],family:['Family tree','แผนผังครอบครัว','家系図'],relations:['Relationships','ความสัมพันธ์','相関図'],gallery:['Gallery','แกลเลอรี','ギャラリー'],timeline:['Timeline','ไทม์ไลน์','年表'],files:['Classified files','แฟ้มลับ','機密文書'],admin:['Admin','จัดการข้อมูล','管理'],
 oc:['Fan-made OC','OC แฟนเมด (ไม่ใช่ทางการ)','非公式オリキャラ'],canon:['Canon','ตัวละครทางการ','公式キャラ'],search:['Search','ค้นหา','検索'],all:['All','ทั้งหมด','すべて'],name:['Name','ชื่อ','名前'],type:['Type','ประเภท','種類'],rank:['Division and rank','หน่วยและยศ','所属・階級'],age:['Age','อายุ','年齢'],birth:['Birthday','วันเกิด','誕生日'],height:['Height','ส่วนสูง','身長'],look:['Appearance','รูปลักษณ์','外見'],pers:['Personality','นิสัย','性格'],bio:['Biography','ประวัติ','経歴'],fam:['Family','ครอบครัว','家族'],abil:['Abilities and equipment','ความสามารถและอุปกรณ์','能力と装備'],likes:['Likes / dislikes','ชอบ / ไม่ชอบ','好き・嫌い'],trivia:['Trivia','เกร็ดข้อมูล','豆知識'],na:['Not specified','ยังไม่ระบุ','未設定'],dead:['Deceased','เสียชีวิต','故人'],alive:['Living','มีชีวิต','存命'],bioL:['Blood','สายเลือด','血縁'],adopt:['Adoptive','บุญธรรม','養子縁組'],marry:['Marriage','สมรส','婚姻'],sib:['Sibling','พี่น้อง','兄弟姉妹'],parent:['Parent of','เป็นพ่อ/แม่ของ','親子'],guard:['Guardian','ผู้ปกครอง','後見人'],friend:['Friend','เพื่อน','友人'],work:['Colleague','เพื่อนร่วมงาน','同僚'],senior:['Senior/Junior','รุ่นพี่/รุ่นน้อง','先輩後輩'],mentor:['Mentor/Student','อาจารย์/ศิษย์','師弟'],love:['Romantic','คนรัก','恋愛'],rival:['Rival','คู่แข่ง','ライバル'],enemy:['Enemy','ศัตรู','敵'],close:['Close bond','สายสัมพันธ์พิเศษ','特別な絆'],main:['Main story','เนื้อเรื่องหลัก','本編'],auL:['Alternate universe','จักรวาลคู่ขนาน (AU)','パラレル'],expand:['Show / hide parents','ย่อ/ขยายรุ่นพ่อแม่','親世代の表示切替'],spoil:['Spoiler warning. Open this file?','มีสปอยล์ ต้องการเปิดแฟ้มนี้ไหม','ネタバレ注意。開きますか？'],openL:['Open file','เปิดแฟ้ม','開く'],add:['Add','เพิ่ม','追加'],del:['Delete','ลบ','削除'],exp:['Export data','ส่งออกข้อมูล','データ出力'],img:['Image','รูปภาพ','画像'],credit:['Artist credit','เครดิตศิลปิน','作者'],desc:['Description','คำอธิบาย','説明'],empty:['No images yet. Add yours in Admin.','ยังไม่มีรูป เพิ่มได้ที่หน้าจัดการข้อมูล','画像は管理画面から追加できます。'],saveErr:['Could not save (storage full).','บันทึกไม่ได้ (พื้นที่เต็ม)','保存できません。'],note:['Entries you add stay in this browser only.','ข้อมูลที่เพิ่มจะอยู่ในเบราว์เซอร์นี้เท่านั้น','追加データはこのブラウザのみに保存されます。']};
@@ -270,12 +270,12 @@ document.addEventListener('click',e=>{const col=e.target.closest('[data-col]');i
  if('reset'in d){my.edit={};my.gone=[];my.relGone=[];my.ov={};save();location.reload()}});
 document.addEventListener('input',e=>{if(e.target.id!=='ts')return;const s=e.target.value.toLowerCase();document.querySelectorAll('.nc').forEach(n=>n.classList.toggle('hit',!!s&&n.dataset.n.includes(s)))});
 add=(orig=>k=>{if(k!=='pics')return orig(k);const v={};document.querySelectorAll('[data-form=pics] [name]').forEach(e=>v[e.name]=e.type==='file'?e.files[0]:e.value.trim());if(!v.img)return;const im=new Image;im.onload=()=>{const s=Math.min(1,2560/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);(g=>{g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,cv.width,cv.height)})(cv.getContext('2d'));my.pics.push({src:cv.toDataURL('image/jpeg',.92),c:v.c,credit:v.credit,text:v.text});URL.revokeObjectURL(im.src);save();render()};im.src=URL.createObjectURL(v.img)})(add);
-const setLang=n=>{L=n;$('#lang').value=String(n);document.documentElement.lang=['en','th','ja'][n];try{localStorage.setItem('jakdf-lang',n)}catch(e){}render()};
-try{const s=localStorage.getItem('jakdf-lang');if(s!==null)L=+s}catch(e){}
+const setLang=n=>{L=n;$('#lang').value=String(n);document.documentElement.lang=['en','th','ja'][n];try{localStorage.setItem('jakdf-lang2',n)}catch(e){}render()};
+try{const s=localStorage.getItem('jakdf-lang2');if(s!==null)L=+s}catch(e){}
 $('#lang').value=String(L);$('#lang').addEventListener('change',e=>setLang(+e.target.value));
 const gate=document.createElement('dialog');gate.style.cssText='width:min(520px,94vw);padding:28px;text-align:center;border-top:4px solid var(--red)';document.body.append(gate);gate.addEventListener('cancel',e=>e.preventDefault());
 let step=0;
-const showGate=()=>{gate.innerHTML=step===0?`<small>JAKDF PERSONNEL ARCHIVE</small><h2>${['Select your language','เลือกภาษาที่คุณต้องการใช้','言語を選択してください'][L]}</h2><p>${['A fan-made personnel archive of the Japan Anti-Kaiju Defense Force: profiles, family information, relationships, timelines and classified files.','ฐานข้อมูลแฟ้มบุคลากรกองกำลังป้องกันไคจูแบบ Fan-made รวมโปรไฟล์ ข้อมูลครอบครัว ความสัมพันธ์ ไทม์ไลน์ และแฟ้มลับ','日本怪獣防衛隊の隊員名簿（ファンメイド）。プロフィール、家族情報、相関図、年表、機密文書を収録。'][L]}</p><p class="row" style="justify-content:center">${[[1,'ไทย'],[0,'English'],[2,'日本語']].map(([n,x])=>`<button data-gl="${n}" style="${n===L?'background:#1B3046;color:#fff':''}">${x}</button>`).join('')}</p><button data-gn>${['Enter site','เข้าชมเว็บไซต์','サイトへ進む'][L]}</button>`:step===1?`<small>JAKDF PERSONNEL ARCHIVE</small><h2>${['What is your name?','คุณชื่ออะไร','お名前は？'][L]}</h2><p>${['So we know what to call you.','เพื่อให้เรารู้ว่าจะเรียกคุณว่าอะไร','お呼びする名前を教えてください。'][L]}</p><p><input id="gnm" maxlength="30" autocomplete="off" autofocus style="width:100%;text-align:center" value="${esc((()=>{try{return localStorage.getItem('jakdf-name')||''}catch(e){return ''}})())}"></p><button data-gname>${['Next','ถัดไป','次へ'][L]}</button>`:step===3?`${window.THX_GIF?`<img class="thx" src="${window.THX_GIF}" alt="">`:''}<h2 class="thxt">${['Thank you for watching','ขอบคุณที่รับชม','ご覧いただきありがとうございます'][L]}</h2><button data-gthx>${['Continue','ต่อไป','つづける'][L]}</button>`:`<h2>${['Fan-made & Original Character Notice','คำชี้แจงเรื่อง Fan-made & Original Character','ファンメイド・オリジナルキャラクターに関する注意'][L]}</h2><p style="text-align:left">${['All information here is Fan-made - Original Character created for personal enjoyment and is unrelated to the main story of Kaiju No. 8.','ข้อมูลทั้งหมดนี้เป็นงาน Fan-made - Original Character ทำเพื่อความชอบส่วนตัว ไม่เกี่ยวข้องกับเนื้อเรื่องหลักของ Kaiju No. 8','ここに掲載されている情報はすべて個人的な趣味で制作された Fan-made - Original Character であり、怪獣8号の本編ストーリーとは一切関係ありません。'][L]}</p><button data-gok>${['I understand','ฉันทราบแล้ว','理解しました'][L]}</button>`};
+const showGate=()=>{gate.innerHTML=step===0?`<small>JAKDF PERSONNEL ARCHIVE</small><h2>${['Select your language','เลือกภาษาที่คุณต้องการใช้','言語を選択してください'][L]}</h2><p>${['A fan-made personnel archive of the Japan Anti-Kaiju Defense Force: profiles, family information, relationships, timelines and classified files.','ฐานข้อมูลแฟ้มบุคลากรกองกำลังป้องกันไคจูแบบ Fan-made รวมโปรไฟล์ ข้อมูลครอบครัว ความสัมพันธ์ ไทม์ไลน์ และแฟ้มลับ','日本怪獣防衛隊の隊員名簿（ファンメイド）。プロフィール、家族情報、相関図、年表、機密文書を収録。'][L]}</p><p class="row" style="justify-content:center">${[[0,'English'],[1,'ไทย'],[2,'日本語']].map(([n,x])=>`<button data-gl="${n}" style="${n===L?'background:#1B3046;color:#fff':''}">${x}</button>`).join('')}</p><button data-gn>${['Enter site','เข้าชมเว็บไซต์','サイトへ進む'][L]}</button>`:step===1?`<small>JAKDF PERSONNEL ARCHIVE</small><h2>${['What is your name?','คุณชื่ออะไร','お名前は？'][L]}</h2><p>${['So we know what to call you.','เพื่อให้เรารู้ว่าจะเรียกคุณว่าอะไร','お呼びする名前を教えてください。'][L]}</p><p><input id="gnm" maxlength="30" autocomplete="off" autofocus style="width:100%;text-align:center" value="${esc((()=>{try{return localStorage.getItem('jakdf-name')||''}catch(e){return ''}})())}"></p><button data-gname>${['Next','ถัดไป','次へ'][L]}</button>`:step===3?`${window.THX_GIF?`<img class="thx" src="${window.THX_GIF}" alt="">`:''}<h2 class="thxt">${['Thank you for watching','ขอบคุณที่รับชม','ご覧いただきありがとうございます'][L]}</h2><button data-gthx>${['Continue','ต่อไป','つづける'][L]}</button>`:`<h2>${['Fan-made & Original Character Notice','คำชี้แจงเรื่อง Fan-made & Original Character','ファンメイド・オリジナルキャラクターに関する注意'][L]}</h2><p style="text-align:left">${['All information here is Fan-made - Original Character created for personal enjoyment and is unrelated to the main story of Kaiju No. 8.','ข้อมูลทั้งหมดนี้เป็นงาน Fan-made - Original Character ทำเพื่อความชอบส่วนตัว ไม่เกี่ยวข้องกับเนื้อเรื่องหลักของ Kaiju No. 8','ここに掲載されている情報はすべて個人的な趣味で制作された Fan-made - Original Character であり、怪獣8号の本編ストーリーとは一切関係ありません。'][L]}</p><button data-gok>${['I understand','ฉันทราบแล้ว','理解しました'][L]}</button>`};
 gate.addEventListener('click',e=>{const d=e.target.dataset;if(d.gl!==undefined){setLang(+d.gl);showGate()}else if('gn'in d){step=1;showGate()}else if('gname'in d){const i=gate.querySelector('#gnm'),v=(i.value||'').trim();if(!v){i.focus();i.style.borderColor='var(--red)';return}try{localStorage.setItem('jakdf-name',v.slice(0,30))}catch(x){}dispatchEvent(new Event('jakdf-name'));step=3;showGate()}else if('gthx'in d){step=2;showGate()}else if('gok'in d){gate.classList.add('out');try{localStorage.setItem('jakdf-seen','1')}catch(e){}setTimeout(()=>{gate.close();gate.classList.remove('out');render()},480)}});
 gate.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gnm')gate.querySelector('[data-gname]').click()});
 let seen=null;try{seen=localStorage.getItem('jakdf-seen')}catch(e){}if(!seen){showGate();gate.showModal()}else{let nn='';try{nn=localStorage.getItem('jakdf-name')||''}catch(e){}if(!nn){step=1;showGate();gate.showModal()}}
@@ -300,8 +300,10 @@ const RM=L3('Admin access uses your claude.ai account (owner or editor only). Pl
 const gate=()=>{if(!adm)document.querySelectorAll('#nav a[href="#admin"]').forEach(a=>a.remove())};
 const visitPanel=()=>`<div class='g'><h3>${t(L3('Visitor log','ประวัติผู้เข้าชม','閲覧履歴'))}</h3><div id='vl'>…</div><small>${t(L3('The shared list only includes visitors signed in to claude.ai with contribute access. This device’s list is always recorded.','รายการรวมจะบันทึกเฉพาะผู้ชมที่ล็อกอิน claude.ai และมีสิทธิ์ร่วมแก้ไข ส่วนรายการของเครื่องนี้บันทึกเสมอ','共有リストはclaude.aiにログインし編集権限を持つ閲覧者のみ記録されます。この端末の記録は常に保存されます。'))}</small></div>`;
 const fillVisits=async()=>{const el=$('#vl');if(!el)return;let sh=[];try{if(db){const s=await db.collection('visits').orderBy('t','desc').limit(100).get();sh=s.docs.map(d=>d.data())}}catch(e){}
- const lc=LV().slice().reverse(),row=x=>`<li>${esc(x.name)} · ${esc(new Date(x.t).toLocaleString())} · ${esc(x.lang)}</li>`;
- el.innerHTML=`<b>${t(L3('Shared','รวมทุกคน','共有'))} (${sh.length})</b><ul>${sh.map(row).join('')||'<li>—</li>'}</ul><b>${t(L3('This device','เครื่องนี้','この端末'))} (${lc.length})</b><ul>${lc.map(row).join('')||'<li>—</li>'}</ul>`};
+ let ev=[];try{if(window.JAKDF_SB){const r=await window.JAKDF_SB.from('jakdf_events').select('*').order('t',{ascending:false}).limit(200);ev=r.data||[]}}catch(e){}
+ try{ev=ev.concat(JSON.parse(localStorage.getItem('jakdf-members')||'[]').reverse())}catch(e){}
+ const lc=LV().slice().reverse(),row=x=>`<li>${esc(x.name)} · ${esc(new Date(x.t).toLocaleString())} · ${esc(x.lang)}</li>`,erow=x=>`<li>${esc(x.type)} · ${esc(x.username)} · ${esc(new Date(x.t).toLocaleString())}</li>`;
+ el.innerHTML=`<b>${t(L3('Sign-ups and logins','การสมัครและเข้าสู่ระบบ','登録・ログイン'))} (${ev.length})</b><ul>${ev.map(erow).join('')||'<li>—</li>'}</ul><b>${t(L3('Shared','รวมทุกคน','共有'))} (${sh.length})</b><ul>${sh.map(row).join('')||'<li>—</li>'}</ul><b>${t(L3('This device','เครื่องนี้','この端末'))} (${lc.length})</b><ul>${lc.map(row).join('')||'<li>—</li>'}</ul>`};
 const r0=render;render=function(){r0();gate();document.body.classList.toggle('adm',adm);if(adm&&location.hash==='#admin')fillVisits()};
 document.head.append(Object.assign(document.createElement('style'),{textContent:'body:not(.adm) [data-del]{display:none!important}'}));
 const pa0=pages.admin;pages.admin=()=>adm?visitPanel()+pa0():`<div class='g'><h3>Admin</h3><p>${t(L3('Enter the admin passcode.','ใส่รหัสแอดมินเพื่อเข้าจัดการข้อมูล','管理パスコードを入力してください。'))}</p><div class='row'><input id='ap' type='password' inputmode='numeric' autocomplete='off' placeholder='••••••' style='flex:1;min-width:0'><button data-ap>OK</button></div><p id='aperr' style='color:var(--red)'></p></div>`;
@@ -730,10 +732,10 @@ const T = {
     loginT: 'ยินดีต้อนรับกลับ', loginL: 'กรอก Discord Username และรหัสผ่านที่ตั้งไว้',
     submitReg: 'สร้างบัญชี', submitLogin: 'เข้าสู่ระบบ',
     errShort: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', errMatch: 'รหัสผ่านไม่ตรงกัน',
-    errUser: 'กรุณากรอก Discord Username', errTaken: 'ชื่อนี้มีบัญชีแล้ว กรุณาเข้าสู่ระบบ',
+    errUser: 'กรุณากรอก Discord Username', errAt: 'Username ต้องขึ้นต้นด้วย @ เช่น @yourname', hintAt: 'ต้องใส่ @ ไว้ด้านหน้าชื่อ เช่น @yourname', errTaken: 'ชื่อนี้มีบัญชีแล้ว กรุณาเข้าสู่ระบบ',
     errNotMember: 'ไม่พบชื่อนี้ในเซิร์ฟเวอร์ JAKDF กรุณาเข้าร่วมเซิร์ฟเวอร์ก่อนสมัคร',
     errCred: 'Discord Username หรือรหัสผ่านไม่ถูกต้อง', errNet: 'เกิดข้อผิดพลาด กรุณาลองใหม่',
-    ok: 'ยืนยันแล้ว ยินดีต้อนรับสู่ JAKDF', demo: 'DEMO PREVIEW: ยังไม่มี backend จริง ใช้ชื่อ "member" เพื่อจำลองสมาชิก',
+    ok: 'ยืนยันแล้ว ยินดีต้อนรับสู่ JAKDF', demo: 'DEMO PREVIEW: ยังไม่มี backend จริง ใช้ชื่อ "@member" เพื่อจำลองสมาชิก',
     aboutT: 'เว็บนี้สร้างไว้เพื่ออะไร', aboutL: 'พื้นที่กลางของคอมมูนิตี้ในการเก็บตัวละครไว้เป็นระเบียบ เหมือนทะเบียนบุคลากรของกองกำลังจริง',
     feats: [['แฟ้มประวัติ OC', 'สร้างได้หลายตัวละคร พร้อมประวัติ การศึกษา และบัตรประจำตัวเจ้าหน้าที่'],
       ['ประเมินพลังรบ', 'ค่า Unleashed Combat Power 0–100% พร้อมเกจและกราฟ'],
@@ -754,7 +756,7 @@ const T = {
     loginT: 'Welcome back', loginL: 'Enter your Discord username and password.',
     submitReg: 'Create account', submitLogin: 'Log in',
     errShort: 'Password must be at least 8 characters', errMatch: 'Passwords do not match',
-    errUser: 'Please enter your Discord username', errTaken: 'This name already has an account. Please log in.',
+    errUser: 'Please enter your Discord username', errAt: 'Username must start with @, e.g. @yourname', hintAt: 'Your username must start with @, e.g. @yourname', errTaken: 'This name already has an account. Please log in.',
     errNotMember: 'This name was not found in the JAKDF server. Join the server first.',
     errCred: 'Incorrect Discord username or password', errNet: 'Something went wrong. Please try again.',
     ok: 'Verified. Welcome to JAKDF', demo: 'DEMO PREVIEW: no real backend. Use the name "member" to simulate a server member.',
@@ -778,10 +780,10 @@ const T = {
     loginT: 'おかえりなさい', loginL: 'Discordユーザー名とパスワードを入力してください。',
     submitReg: 'アカウントを作成', submitLogin: 'ログイン',
     errShort: 'パスワードは8文字以上にしてください', errMatch: 'パスワードが一致しません',
-    errUser: 'Discordユーザー名を入力してください', errTaken: 'この名前のアカウントは既にあります。ログインしてください。',
+    errUser: 'Discordユーザー名を入力してください', errAt: 'ユーザー名は @ で始めてください（例：@yourname）', hintAt: 'ユーザー名の先頭に @ が必要です（例：@yourname）', errTaken: 'この名前のアカウントは既にあります。ログインしてください。',
     errNotMember: 'この名前はJAKDFサーバーに見つかりません。先に参加してください。',
     errCred: 'Discordユーザー名またはパスワードが正しくありません', errNet: 'エラーが発生しました。もう一度お試しください。',
-    ok: '確認できました。JAKDFへようこそ', demo: 'DEMO PREVIEW: バックエンドは未接続です。メンバーの確認は「member」で再現します。',
+    ok: '確認できました。JAKDFへようこそ', demo: 'DEMO PREVIEW: バックエンドは未接続です。メンバーの確認は「@member」で再現します。',
     aboutT: 'このサイトの目的', aboutL: 'コミュニティのキャラクターを、実際の防衛隊の人事名簿のように整理して保管する共有スペースです。',
     feats: [['OC隊員ファイル', '複数のキャラクター。経歴、学歴、隊員証つき。'],
       ['戦力評価', '怪獣解放戦力を0〜100%で表示。ゲージとグラフ。'],
@@ -796,7 +798,7 @@ const T = {
     foot: '非営利のファンプロジェクトです。原作者・出版社とは無関係です · 怪獣8号 © 松本直也 / 集英社' },
 };
 
-let lang = localStorage.getItem('jakdf-gate-lang') || 'th';
+let lang = localStorage.getItem('jakdf-gate-lang2') || 'en';
 let view = 'home';          // home | login | register
 let busy = false, msg = null; // msg: {type:'err'|'ok'|'demo', text}
 let unlocked = false;
@@ -863,56 +865,105 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 // ---- backend hooks (demo: replaced by Supabase calls in the real build) ----
+const sha256 = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(b => b.toString(16).padStart(2, '0')).join('');
+// Owner login: only a SHA-256 hash is stored here, never the password itself.
+const OWNER_HASH = 'c52d75d4be2d00d4a963871b79880186e6de840ce10b505b9a22099dc0dae289';
+const ADMIN_FLAG = '04167c3d797e0c8a522a4347ca2b976d7dac0a425934ef1eab30c371da0d3322';
+const REAL = !!(window.supabase && JAKDF_CONFIG.SUPABASE_URL && JAKDF_CONFIG.SUPABASE_ANON_KEY);
+const logEvent = async (type, username) => {
+  const e = { type, username, t: Date.now(), lang };
+  try { const a = JSON.parse(localStorage.getItem('jakdf-members') || '[]'); a.push(e); localStorage.setItem('jakdf-members', JSON.stringify(a.slice(-300))); } catch (x) {}
+  try { if (REAL) await sb.from('jakdf_events').insert(e); } catch (x) {}
+};
+window.JAKDF_SB = REAL ? sb : null;
 const api = {
   async register(username, password) {
+    if (REAL) {
+      // Edge Function "verify-member" checks the username against the JAKDF Discord server (bot) and creates the account.
+      const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'register' } });
+      if (error) return { error: 'errNet' };
+      if (data && data.error) return { error: data.error };
+      logEvent('register', username); return { ok: true };
+    }
     await new Promise(r => setTimeout(r, 900));
-    // Real build: Edge Function checks the username against the JAKDF guild
-    // (bot member search), then creates the auth user with this password.
-    if (username.toLowerCase() === 'taken') return { error: 'errTaken' };
-    if (username.toLowerCase() !== 'member') return { error: 'errNotMember' };
-    return { ok: true };
+    if (username.toLowerCase() === '@taken') return { error: 'errTaken' };
+    if (username.toLowerCase() !== '@member') return { error: 'errNotMember' };
+    logEvent('register', username); return { ok: true };
   },
   async login(username, password) {
+    if ((await sha256(username.toLowerCase() + ':' + password)) === OWNER_HASH) {
+      try { localStorage.setItem('jakdf-adm', ADMIN_FLAG); } catch (x) {}
+      logEvent('owner-login', username); return { ok: true, owner: true };
+    }
+    if (REAL) {
+      const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'login' } });
+      if (error) return { error: 'errNet' };
+      if (data && data.error) return { error: data.error };
+      logEvent('login', username); return { ok: true };
+    }
     await new Promise(r => setTimeout(r, 700));
-    return username.toLowerCase() === 'member' && password.length >= 8 ? { ok: true } : { error: 'errCred' };
+    const ok = username.toLowerCase() === '@member' && password.length >= 8;
+    if (ok) logEvent('login', username);
+    return ok ? { ok: true } : { error: 'errCred' };
   },
 };
 
 function form(t, mode) {
-  const u = el('input', { id: 'f-user', autocomplete: 'username', placeholder: 'e.g. yourname' });
-  const p = el('input', { id: 'f-pass', type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password', placeholder: '••••••••' });
-  const p2 = el('input', { id: 'f-pass2', type: 'password', autocomplete: 'new-password', placeholder: '••••••••' });
+  const u = el('input', { id: 'f-user', autocomplete: 'username', placeholder: '@yourname', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'next' });
+  const p = el('input', { id: 'f-pass', type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password', placeholder: '••••••••', enterkeyhint: mode === 'register' ? 'next' : 'go' });
+  const p2 = el('input', { id: 'f-pass2', type: 'password', autocomplete: 'new-password', placeholder: '••••••••', enterkeyhint: 'go' });
   u.value = draft.user; p.value = draft.pass; p2.value = draft.pass2;
-  u.addEventListener('input', () => { draft.user = u.value; });
+  // Always keep a leading "@" in front of the username
+  const fixAt = () => { let v = u.value.replace(/\s/g, ''); if (v && !v.startsWith('@')) v = '@' + v.replace(/^@+/, ''); u.value = v; draft.user = v; };
+  u.addEventListener('input', fixAt);
   p.addEventListener('input', () => { draft.pass = p.value; });
   p2.addEventListener('input', () => { draft.pass2 = p2.value; });
 
-  const mbox = el('div', { class: 'msg demo' }, t.demo);
-  const show = (type, text) => { mbox.className = 'msg ' + (type === 'ok' ? 'ok' : type === 'demo' ? 'demo' : ''); mbox.textContent = text; };
+  const hint = el('small', { style: 'display:block;margin-top:6px;color:#9aa1ad;font-size:14px' }, t.hintAt);
+  const mbox = el('div', { class: 'msg demo' }, REAL ? '' : t.demo);
+  if (REAL && !msg) mbox.style.display = 'none';
+  const btn = el('button', { class: 'btn', type: 'submit' }, mode === 'register' ? t.submitReg : t.submitLogin);
+  const show = (type, text) => { mbox.style.display = ''; mbox.className = 'msg ' + (type === 'ok' ? 'ok' : type === 'demo' ? 'demo' : ''); mbox.textContent = text; };
   if (msg) show(msg.type, msg.text);
 
   const submit = async () => {
+    if (busy) return;
+    fixAt();
     const user = u.value.trim(), pass = p.value;
-    if (!user) { show('err', t.errUser); u.focus(); return; }
+    if (!user || user === '@') { show('err', t.errUser); u.focus(); return; }
+    if (!user.startsWith('@')) { show('err', t.errAt); u.focus(); return; }
     if (pass.length < 8) { show('err', t.errShort); p.focus(); return; }
     if (mode === 'register' && pass !== p2.value) { show('err', t.errMatch); p2.focus(); return; }
-    busy = true; setMsg(null); render();
+    busy = true; btn.disabled = true; btn.textContent = '…';
     let r;
     try { r = mode === 'register' ? await api.register(user, pass) : await api.login(user, pass); }
     catch (e) { r = { error: 'errNet' }; }
-    busy = false;
-    if (r.error) { setMsg('err', t[r.error]); render(); return; }
+    busy = false; btn.disabled = false; btn.textContent = mode === 'register' ? t.submitReg : t.submitLogin;
+    if (r.error) { show('err', t[r.error]); return; }
     draft.pass = ''; draft.pass2 = '';
     setMsg('ok', t.ok); render();
     window.dispatchEvent(new CustomEvent('jakdf:verified'));
+    if (r.owner) { setTimeout(() => { location.hash = '#admin'; location.reload(); }, 600); return; }
     setTimeout(() => { unlocked = true; render(); }, 900);
   };
 
+  // Enter works in every field: username -> password -> (confirm) -> submit
+  const last = mode === 'register' ? p2 : p;
+  const onEnter = (from, to) => e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    if (to) to.focus(); else submit();
+  };
+  u.addEventListener('keydown', onEnter(u, p));
+  p.addEventListener('keydown', onEnter(p, mode === 'register' ? p2 : null));
+  p2.addEventListener('keydown', onEnter(p2, null));
+
   const f = el('form', { novalidate: '' }, ...(mode === 'register'
-      ? [el('label', { for: 'f-user' }, t.user), u, el('label', { for: 'f-pass' }, t.pass), p, el('label', { for: 'f-pass2' }, t.pass2), p2]
-      : [el('label', { for: 'f-user' }, t.user), u, el('label', { for: 'f-pass' }, t.pass), p]),
-    el('button', { class: 'btn', type: 'submit', disabled: busy ? '' : null }, busy ? '…' : mode === 'register' ? t.submitReg : t.submitLogin));
-  f.addEventListener('submit', e => { e.preventDefault(); if (!busy) submit(); });
+      ? [el('label', { for: 'f-user' }, t.user), u, hint, el('label', { for: 'f-pass' }, t.pass), p, el('label', { for: 'f-pass2' }, t.pass2), p2]
+      : [el('label', { for: 'f-user' }, t.user), u, hint, el('label', { for: 'f-pass' }, t.pass), p]),
+    btn);
+  f.addEventListener('submit', e => { e.preventDefault(); submit(); });
+  setTimeout(() => (u.value ? p : u).focus(), 30);
   return el('div', {}, f, mbox);
 }
 
@@ -924,8 +975,8 @@ function render() {
   if (!root) { root = el('div', { id: 'jg', role: 'dialog', 'aria-modal': 'true' }); document.body.append(root); }
   const keep = root.scrollTop;
 
-  const sel = el('select', { 'aria-label': 'Language', onchange: e => { lang = e.target.value; localStorage.setItem('jakdf-gate-lang', lang); setMsg(null); render(); } },
-    ...[['th', 'ไทย'], ['en', 'EN'], ['ja', '日本語']].map(([v, l]) => { const o = el('option', { value: v }, l); if (v === lang) o.selected = true; return o; }));
+  const sel = el('select', { 'aria-label': 'Language', onchange: e => { lang = e.target.value; localStorage.setItem('jakdf-gate-lang2', lang); setMsg(null); render(); } },
+    ...[['en', 'English'], ['th', 'ไทย'], ['ja', '日本語']].map(([v, l]) => { const o = el('option', { value: v }, l); if (v === lang) o.selected = true; return o; }));
   const go = id => e => { e.preventDefault(); root.querySelector('#' + id)?.scrollIntoView({ behavior: 'smooth' }); };
   const header = el('header', {}, el('div', { class: 'brand o' }, 'JAK', el('b', {}, 'DF')),
     el('nav', {}, el('a', { class: 'o', href: '#jg-about', onclick: go('jg-about') }, lang === 'ja' ? 'サイト概要' : lang === 'en' ? 'About' : 'เกี่ยวกับเว็บ'),
