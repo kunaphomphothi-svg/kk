@@ -1041,7 +1041,7 @@ function render() {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R={member:1,moderator:2,admin:3,super_admin:4,owner:5};
 let me,role='member',P={},step=0,img=null,pos={z:1,x:0,y:0},X;
 const box=()=>{X=X||Object.assign(document.createElement('div'),{id:'jx'});document.body.append(X);X.innerHTML='';return X};
-const email=u=>u.replace(/^@/,'').trim().toLowerCase()+'@users.jakdf.app';
+const email=u=>u.replace(/^@/,'').trim().toLowerCase()+'@jakdf.invalid';
 const ask=q=>new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<p>${esc(q)}</p><input style="width:100%"><p style="display:flex;gap:8px"><button>OK</button><button type="button">ยกเลิก</button></p>`;X.append(d);d.showModal();
  d.querySelector('button').onclick=()=>{const v=d.querySelector('input').value.trim();d.remove();ok(v)};d.querySelector('[type=button]').onclick=()=>{d.remove();ok('')}});
 /* theme (global, realtime) */
@@ -1051,8 +1051,7 @@ function applyTheme(t){const s=document.documentElement.style,m={'--pri':t.prima
 const loadTheme=async()=>{const{data}=await sb.from('site_settings').select('value').eq('key','active_theme').maybeSingle();data&&applyTheme(data.value)};
 sb.channel('jtheme').on('postgres_changes',{event:'*',schema:'public',table:'site_settings'},loadTheme).subscribe();
 /* auth hook (ผูกกับ lobby เดิม: ล็อกอิน/สมัครแล้วสร้าง Supabase session จริงเพื่อให้ RLS ทำงาน) */
-window.JAKDF_AUTH=async(u,p)=>{try{const c={email:email(u),password:p};let r=await sb.auth.signInWithPassword(c);
- if(r.error)r=await sb.auth.signUp(c);if(r.error)return r.error.message;setTimeout(gate,50);return''}catch(e){return String(e.message||e)}};
+window.JAKDF_AUTH=async(u,p)=>{try{const c={email:email(u),password:p};const r=await sb.auth.signInWithPassword(c);if(r.error)return r.error.message;setTimeout(gate,50);return''}catch(e){return String(e.message||e)}};
 /* gate */
 async function gate(){const{data:{user}}=await sb.auth.getUser();if(!user)return;me=user;
  const[a,b,m,c]=await Promise.all([sb.from('profiles').select('status').eq('id',me.id).maybeSingle(),sb.from('user_roles').select('role').eq('user_id',me.id).maybeSingle(),
@@ -1060,7 +1059,8 @@ async function gate(){const{data:{user}}=await sb.auth.getUser();if(!user)return
  role=b.data?.role||'member';P=c.data||{};loadTheme();
  if(a.data?.status==='suspended'){box().innerHTML='<div class="w c e">บัญชีถูกระงับ</div>';return}
  if(m.data?.value===true&&R[role]<2){box().innerHTML='<div class="w c"><h2>ปิดปรับปรุงระบบชั่วคราว</h2></div>';return}
- if(P.status!=='enlisted')return wizard();
+ if(P.status!=='enlisted'&&R[role]<2)return wizard();
+ if(P.status!=='enlisted'){admin('users');return}/* บัญชีทีมงาน: เข้าหลังบ้านโดยตรง ไม่ต้องลงทะเบียนกำลังพล */
  X&&X.remove();X=null;if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');document.body.append(f)}}
 /* wizard */
 const T=['ข้อมูลส่วนตัว','การมอบหมาย','รูปถ่าย','ตรวจสอบ'],
