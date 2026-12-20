@@ -1037,10 +1037,102 @@ function render() {
 })();
 </script>
 <script>
-(()=>{const sb=window.JAKDF_SB;if(!sb)return;
+(()=>{const sb=window.JAKDF_SB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R={member:1,moderator:2,admin:3,super_admin:4,owner:5};
-let me,role='member',P={},step=0,img=null,pos={z:1,x:0,y:0},X,done=false;
+/* ===== i18n (TH / EN / JA) — ใช้ภาษาเดียวกับหน้า lobby (jakdf-gate-lang2) ===== */
+const LG=()=>{try{const v=localStorage.getItem('jakdf-gate-lang2');return v==='en'||v==='ja'?v:'th'}catch(e){return'th'}},IX=()=>({th:0,en:1,ja:2})[LG()];
+const D={
+ wTitle:['ลงทะเบียนกำลังพล','Personnel registration','隊員登録'],step:['ขั้น','Step','ステップ'],
+ s0:['ข้อมูลส่วนตัว','Personal information','個人情報'],s1:['การมอบหมาย','Assignment','配属'],s2:['รูปถ่าย','Portrait','顔写真'],s3:['ตรวจสอบ','Review','確認'],
+ back:['ย้อนกลับ','Back','戻る'],draft:['บันทึกร่าง','Save draft','下書き保存'],next:['ถัดไป','Next','次へ'],confirm:['ยืนยันเข้าประจำการ','Confirm enlistment','入隊を確定'],saved:['บันทึกร่างแล้ว','Draft saved','下書きを保存しました'],
+ need:['กรุณากรอก/อัปโหลด: ','Please fill in / upload: ','入力・アップロードしてください：'],big:['ไฟล์ใหญ่เกิน 8MB','File is larger than 8 MB','ファイルが8MBを超えています'],
+ photoHint:['JPG/PNG/WebP · 3:4 (ส่งออก 900×1200)','JPG/PNG/WebP · 3:4 (exported at 900×1200)','JPG/PNG/WebP · 3:4（900×1200で出力）'],photoSaved:['มีรูปที่บันทึกไว้แล้ว เลือกไฟล์ใหม่หากต้องการเปลี่ยน','A portrait is already saved. Choose a file to replace it.','保存済みの写真があります。変更する場合は新しいファイルを選択してください。'],
+ zoom:['ซูม','Zoom','ズーム'],lr:['ซ้าย-ขวา','Left / right','左右'],ud:['ขึ้น-ลง','Up / down','上下'],remarks:['หมายเหตุ','Remarks','備考'],
+ ucp:['Unleashed Combat Power','Unleashed Combat Power','解放戦闘力'],
+ c0:['PERSONNEL DATABASE CONNECTING…','PERSONNEL DATABASE CONNECTING…','PERSONNEL DATABASE CONNECTING…'],c1:['IDENTITY VERIFIED','IDENTITY VERIFIED','IDENTITY VERIFIED'],c2:['ENLISTMENT APPROVED','ENLISTMENT APPROVED','ENLISTMENT APPROVED'],
+ welcome:['ยินดีต้อนรับสู่กองกำลังป้องกันไคจู<br><br>นับจากวินาทีนี้เป็นต้นไป คุณไม่ได้เป็นเพียงพลเมืองธรรมดาอีกต่อไป แต่คือหนึ่งในกำลังสำคัญที่ได้รับมอบหมายให้ยืนหยัดต่อหน้าภัยคุกคามจากไคจู<br><br>จงฝึกฝนความสามารถ ปกป้องผู้คน และรักษาชีวิตของผู้ที่อยู่เบื้องหลังคุณ<br><br>ภารกิจของคุณเริ่มต้นขึ้นแล้ว',
+  'Welcome to the Kaiju Defense Force.<br><br>From this moment on, you are no longer an ordinary citizen. You are one of the people entrusted to stand against the Kaiju threat.<br><br>Train hard, protect others, and safeguard the lives of those behind you.<br><br>Your mission begins now.',
+  '怪獣防衛隊へようこそ。<br><br>この瞬間から、あなたはただの市民ではありません。怪獣の脅威に立ち向かう大切な戦力の一人です。<br><br>鍛錬を積み、人々を守り、背後にいる人々の命を守り抜いてください。<br><br>あなたの任務は今、始まりました。'],
+ enterDash:['ENTER PERSONNEL DASHBOARD','ENTER PERSONNEL DASHBOARD','ENTER PERSONNEL DASHBOARD'],
+ dossier:['แฟ้มประวัติกำลังพล','Personnel Dossier','隊員身上書'],myoc:['OC ของฉัน','My OC','マイOC'],guide:['คู่มือ / กฎ','Guide / Rules','ガイド・規約'],
+ pdf:['ดาวน์โหลด PDF','DOWNLOAD PDF','PDFをダウンロード'],img:['ดาวน์โหลดรูปภาพ','DOWNLOAD IMAGE','画像をダウンロード'],share:['แชร์','SHARE','共有'],print:['พิมพ์','PRINT','印刷'],base:['เข้าสู่ฐาน','ENTER BASE','基地に入る'],close:['ปิด','Close','閉じる'],
+ shared:['คัดลอกลิงก์เว็บไซต์แล้ว','Site link copied','サイトのリンクをコピーしました'],failed:['ทำไม่สำเร็จ: ','Failed: ','失敗しました：'],loading:['กำลังโหลด…','Loading…','読み込み中…'],
+ issued:['ออกเอกสาร','Issued','発行日'],
+ unofficial:['เอกสารนี้เป็นของโปรเจกต์แฟนเมดที่ไม่เป็นทางการ ไม่เกี่ยวข้องกับผู้สร้างหรือเจ้าของลิขสิทธิ์ Kaiju No. 8 · FAN-MADE OC','This document belongs to an unofficial fan-made project and is not affiliated with the creators or rights holders of Kaiju No. 8 · FAN-MADE OC','この書類は非公式のファンメイド企画のものであり、『怪獣8号』の制作者・権利者とは無関係です · FAN-MADE OC'],
+ ocTitle:['โปรไฟล์ OC ของฉัน','My OC profile','マイOCプロフィール'],ro:['โหมดอ่านอย่างเดียว','Read-only mode','閲覧専用モード'],editBtn:['EDIT MY OC PROFILE','EDIT MY OC PROFILE','EDIT MY OC PROFILE'],
+ save:['SAVE CHANGES','SAVE CHANGES','SAVE CHANGES'],cancel:['CANCEL','CANCEL','CANCEL'],discard:['มีการแก้ไขที่ยังไม่บันทึก ต้องการทิ้งการแก้ไขหรือไม่','You have unsaved changes. Discard them?','未保存の変更があります。破棄しますか？'],
+ archive:['เปิดคลังข้อมูลเต็ม (ครอบครัว ความสัมพันธ์ แกลเลอรี ไทม์ไลน์)','Open the full archive (family, relationships, gallery, timeline)','アーカイブ全体を開く（家族・関係・ギャラリー・年表）'],
+ pwT:['ยืนยันตัวตน','Verify your identity','本人確認'],pwL:['กรอกรหัสผ่านเดียวกับที่ใช้สมัครบัญชีเว็บนี้','Enter the same password you created when registering this website account.','このサイトのアカウント登録時に設定したパスワードを入力してください。'],pwPh:['รหัสผ่านบัญชี','Account password','アカウントのパスワード'],
+ pwBad:['รหัสผ่านไม่ถูกต้อง','Incorrect password','パスワードが正しくありません'],pwLock:['ลองผิดหลายครั้งเกินไป กรุณารอ ','Too many attempts. Please wait ','試行回数が多すぎます。しばらくお待ちください：'],sec:['วินาที','s','秒'],
+ noSrv:['ฟังก์ชันฝั่งเซิร์ฟเวอร์ยังไม่ได้ติดตั้ง (ต้องรัน SQL migration ก่อน)','Server function is not installed yet (run the SQL migration first).','サーバー関数が未設定です（先にSQLマイグレーションを実行してください）。'],
+ unlocked:['ปลดล็อกการแก้ไขแล้ว','Editing unlocked','編集のロックを解除しました'],saveOk:['บันทึกเรียบร้อย','Saved successfully','保存しました'],expired:['หมดเวลาการปลดล็อก กรุณายืนยันรหัสผ่านอีกครั้ง','Unlock expired. Please verify your password again.','ロック解除の有効期限が切れました。もう一度パスワードを確認してください。'],
+ tooLong:['ข้อความยาวเกินไป (สูงสุด 3000 ตัวอักษร): ','Text too long (max 3000 characters): ','文章が長すぎます（最大3000文字）：'],badNum:['ค่าตัวเลขไม่ถูกต้อง: ','Invalid number: ','数値が正しくありません：'],
+ basic:['ข้อมูลพื้นฐาน','Basic information','基本情報'],none:['—','—','—'],
+ about:['เกี่ยวกับ / คู่มือ / กฎชุมชน','About / User guide / Community rules','概要・ガイド・コミュニティルール'],
+ menu:['เมนู','Menu','メニュー'],lang:['ภาษา','Language','言語'],
+ saveDraftNote:['(ข้อมูลที่บันทึกแล้วจะไม่หายเมื่อรีเฟรช)','(Saved data is kept when you refresh)','（保存済みの内容は更新しても消えません）']
+};
+const tx=k=>{const v=D[k];return v?v[IX()]:k};
+/* labels ของฟิลด์ (ใช้ทั้งฟอร์มลงทะเบียน แฟ้ม และ OC Bio) */
+const FL={first_name:['ชื่อ (First Name)','First name','名'],last_name:['นามสกุล (Last Name)','Last name','姓'],name_ja:['ชื่อภาษาญี่ปุ่น (日本語名)','Japanese name (日本語名)','日本語名'],name_ja_kana:['คำอ่าน (ふりがな)','Reading (furigana)','ふりがな'],callsign:['Callsign / Codename','Callsign / Codename','コールサイン'],
+ dob:['วันเกิด (ไทม์ไลน์ 2020+)','Date of birth (2020+ timeline)','生年月日（2020年以降）'],city:['เมืองปัจจุบัน','Current city','現在の都市'],country:['ประเทศปัจจุบัน','Current country','現在の国'],nationality:['สัญชาติ','Nationality','国籍'],gender:['เพศ','Gender','性別'],
+ height_cm:['ส่วนสูง (cm)','Height (cm)','身長 (cm)'],weight_kg:['น้ำหนัก (kg)','Weight (kg)','体重 (kg)'],blood_type:['กรุ๊ปเลือด','Blood type','血液型'],weapon_id:['Weapon ID (พิมพ์ NOT ASSIGNED ได้)','Weapon ID (you may type NOT ASSIGNED)','武器ID（NOT ASSIGNED可）'],weapon_type:['ประเภทอาวุธ','Weapon type','武器の種類'],
+ base:['ฐานที่ประจำการ','Assigned base','配属基地'],role_unit:['บทบาท','Role','役割'],combat_power:['Unleashed Combat Power','Unleashed Combat Power','解放戦闘力'],personnel_id:['Personnel ID','Personnel ID','隊員ID'],remarks:['หมายเหตุ','Remarks','備考']};
+const fl=k=>FL[k]?FL[k][IX()]:k;
+const OCF=[['appearance',['รูปลักษณ์','Appearance','外見']],['personality',['นิสัย','Personality','性格']],['bio',['ชีวประวัติและภูมิหลัง','Biography and background','経歴・背景']],['history',['ประวัติศาสตร์/เหตุการณ์สำคัญ','History','来歴']],['abilities',['ความสามารถและข้อมูลการรบ','Abilities and combat information','能力・戦闘情報']],['equipment',['อาวุธและอุปกรณ์','Weapons and equipment','武器・装備']],['likes',['ชอบ','Likes','好きなもの']],['dislikes',['ไม่ชอบ','Dislikes','嫌いなもの']],['family',['ครอบครัว','Family','家族']],['relationships',['เพื่อน อาจารย์ คู่แข่ง และความสัมพันธ์อื่น','Friends, mentors, rivals and other relationships','友人・師・ライバルなどの関係']],['gallery',['แกลเลอรีและข้อมูลที่เกี่ยวข้อง','Gallery and related notes','ギャラリー・関連メモ']]];
+const SCALAR=['first_name','last_name','name_ja','name_ja_kana','callsign','dob','city','country','nationality','gender','height_cm','weight_kg','blood_type','weapon_id','weapon_type','base','role_unit','combat_power','remarks'];
+const toast=(m,bad)=>{const t=Object.assign(document.createElement('div'),{className:'jt'+(bad?' bad':''),textContent:m,role:'status'});document.body.append(t);setTimeout(()=>t.remove(),3600)};
+const css=document.createElement('style');css.textContent=`#jnav{position:fixed;left:12px;bottom:12px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 24px)}#jnav button,#jnav select{background:#101B29;color:#00DDBC;border:1px solid #00DDBC;border-radius:8px;padding:8px 12px;font:600 13px 'Noto Sans Thai','Noto Sans JP',sans-serif;cursor:pointer;min-height:40px}
+.jt{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:200000;background:#101B29;color:#00DDBC;border:1px solid #00DDBC;border-radius:8px;padding:10px 16px;font:600 14px 'Noto Sans Thai',sans-serif;max-width:90vw}.jt.bad{color:#ffb4b4;border-color:#ff6b6b}
+#jx .tb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#jx .tb button,#jx .row button{min-height:40px;padding:8px 14px;cursor:pointer;max-width:100%;white-space:normal}#jx .dc{display:block;width:100%;max-width:794px;height:auto;margin:10px auto;box-shadow:0 8px 40px rgba(0,0,0,.35);background:#fff}
+#jx .kv{display:grid;grid-template-columns:minmax(110px,210px) 1fr;gap:4px 14px;padding:8px 0;border-bottom:1px solid var(--edge)}#jx .kv b{font-size:12px;font-weight:700;color:var(--sub,#5b6b7c);text-transform:uppercase;align-self:start}#jx .kv span{white-space:pre-wrap;word-break:break-word}@media(max-width:600px){#jx .kv{grid-template-columns:1fr}}#jx textarea{min-height:90px}#jx dialog{border:1px solid var(--pri);border-radius:10px;max-width:420px;width:92vw;padding:16px}
+#jguide{position:fixed;inset:0;z-index:100001;background:#050b12;color:#d7e0e7;overflow:auto;padding:16px;font:15px/1.8 'Noto Sans Thai','Noto Sans JP',sans-serif}#jguide .in{max-width:820px;margin:auto}#jguide h2{color:#00DDBC;font-family:Orbitron,sans-serif}#jguide h3{color:#00DDBC;margin:26px 0 4px;border-left:3px solid #00DDBC;padding-left:10px}
+#jguide .warn{border:1px solid #00DDBC;background:rgba(0,221,188,.08);padding:14px 16px;border-radius:10px}#jguide button,#jguide select{background:#00DDBC;color:#050b12;font-weight:700;border:0;border-radius:8px;padding:9px 16px;min-height:40px;cursor:pointer;margin-right:8px}
+#jprint{display:none}@media print{body>*:not(#jprint){display:none!important}#jprint{display:block!important}#jprint img{width:210mm;height:297mm;display:block}@page{size:A4;margin:0}}`;document.head.append(css);
+
+/* ===== คู่มือ / ข้อปฏิเสธความรับผิด / กฎชุมชน (เข้าถึงได้แม้ยังไม่ล็อกอิน) ===== */
+const G={
+ th:{t:'เกี่ยวกับ · คู่มือผู้ใช้ · กฎชุมชน',warnT:'ประกาศสำคัญ',warn:'JAKDF Personnel Network เป็นโปรเจกต์คอมมูนิตี้แฟนเมดที่ไม่เป็นทางการ สร้างขึ้นสำหรับเหล่า Yume Shippers และแฟน Original Character (OC) เท่านั้น เว็บไซต์นี้ไม่ใช่เว็บไซต์ บริการ องค์กร หรือแพลตฟอร์มทางการ และไม่มีความเกี่ยวข้องกับผู้สร้าง สำนักพิมพ์ เจ้าของลิขสิทธิ์ หรือองค์กรทางการใดๆ ของ Kaiju No. 8 เว็บไซต์นี้ใช้เพื่อกิจกรรมคอมมูนิตี้และการเล่นบทบาทสมมติ (roleplay) ของแฟนๆ เท่านั้น และเข้าใช้งานได้เฉพาะสมาชิกเซิร์ฟเวอร์ Discord JAKDF',
+  s:[['ใครเข้าใช้ได้','ต้องเป็นสมาชิกเซิร์ฟเวอร์ Discord JAKDF การเป็นสมาชิก Discord ไม่ได้สร้างบัญชีบนเว็บให้อัตโนมัติ สมาชิกทุกคนต้องสมัครบัญชีเว็บแยกต่างหากอีกครั้ง ระบบจะตรวจสอบการเป็นสมาชิกจริงผ่านฝั่งเซิร์ฟเวอร์'],
+  ['สมัครและเข้าสู่ระบบ','กด "สมัครสมาชิกใหม่" กรอก Discord Username (ขึ้นต้นด้วย @) และตั้งรหัสผ่านอย่างน้อย 8 ตัวอักษร จากนั้นเข้าสู่ระบบด้วยข้อมูลเดิมได้ทุกครั้ง สมาชิกที่ลงทะเบียนเสร็จแล้วจะไม่ต้องกรอกใหม่'],
+  ['สร้างโปรไฟล์กำลังพลและ OC','หลังสมัครบัญชี กรอกแบบฟอร์ม 4 ขั้น: ข้อมูลส่วนตัว การมอบหมาย รูปถ่าย และตรวจสอบ กด "บันทึกร่าง" ได้ทุกเมื่อ ข้อมูลที่บันทึกแล้วจะอยู่ต่อแม้รีเฟรชหน้า'],
+  ['แฟ้มประวัติกำลังพล (Dossier)','หลังได้รับอนุมัติ จะได้เอกสารสไตล์ A4 จากข้อมูลจริงของคุณ ดาวน์โหลดเป็น PDF หรือรูปภาพ แชร์ หรือพิมพ์ได้ เปิดดูอีกครั้งได้จากปุ่มเมนูมุมล่างซ้าย'],
+  ['แก้ไข OC ด้วยรหัสผ่านบัญชี','หน้า OC เป็นแบบอ่านอย่างเดียวเสมอ กด EDIT MY OC PROFILE แล้วกรอกรหัสผ่านเดียวกับที่ตั้งตอนสมัครบัญชีเว็บ (ไม่ใช่รหัสใหม่) เมื่อยืนยันสำเร็จจึงแก้ไขได้ กด SAVE CHANGES เพื่อบันทึก หรือ CANCEL เพื่อยกเลิก รหัสผ่านจะไม่ถูกเก็บในเบราว์เซอร์ และผู้ดูแลมองไม่เห็นรหัสผ่านของใคร'],
+  ['ความสัมพันธ์ แผนผังครอบครัว และแกลเลอรี','เปิดคลังข้อมูลเต็มจากหน้า OC เพื่อดูแผนผังครอบครัว ความสัมพันธ์ แกลเลอรี และไทม์ไลน์ ใส่ข้อมูลความสัมพันธ์ของ OC ได้ในช่องแก้ไขโปรไฟล์'],
+  ['กฎของชุมชน','เคารพสมาชิกทุกคน ห้ามแอบอ้างเป็นผู้อื่น ห้ามเนื้อหาเกลียดชัง คุกคาม ล่วงละเมิด หรือเนื้อหาที่ไม่เหมาะสมกับผู้เยาว์ ห้ามนำผลงานหรือรูปของผู้อื่นมาใช้โดยไม่ได้รับอนุญาต ใช้เพื่อความสนุกของแฟนคอมมูนิตี้เท่านั้น ห้ามใช้เพื่อการค้า'],
+  ['ความเป็นส่วนตัวและความปลอดภัยบัญชี','อย่าบอกรหัสผ่านกับใคร ใช้รหัสผ่านที่ไม่ซ้ำกับที่อื่น ไม่ควรใส่ข้อมูลส่วนตัวจริงที่ละเอียดอ่อน (ที่อยู่จริง เบอร์โทร ฯลฯ) ลงในโปรไฟล์ OC'],
+  ['แจ้งปัญหาหรือเนื้อหาไม่เหมาะสม','แจ้งทีมงานผ่านเซิร์ฟเวอร์ Discord JAKDF พร้อมภาพหน้าจอหรือชื่อโปรไฟล์ที่เกี่ยวข้อง']],close:'ปิด'},
+ en:{t:'About · User guide · Community rules',warnT:'Important notice',warn:'JAKDF Personnel Network is an unofficial, fan-made community project created exclusively for Yume Shippers and Original Character (OC) fans. It is NOT an official website, service, organization or platform, and is not affiliated with the creators, publishers, copyright holders or any official Kaiju No. 8 organization. It exists for fan-community and roleplay purposes only, and is accessible only to members of the JAKDF Discord server.',
+  s:[['Who can use it','You must be a member of the JAKDF Discord server. Being a Discord member does not automatically create a website account: every member registers a separate website account. Membership is verified server-side.'],
+  ['Register and log in','Choose "Register", enter your Discord username (starting with @) and a password of at least 8 characters. Afterwards, log in with the same details. Members who have finished registration are never asked to register again.'],
+  ['Create your personnel profile and OC','After creating the account, complete the 4-step form: personal information, assignment, portrait and review. You can press "Save draft" at any time; saved data survives a page refresh.'],
+  ['Personnel Dossier','Once approved you receive an A4-style document built from your real data. Download it as PDF or image, share it or print it. Reopen it any time from the menu at the bottom left.'],
+  ['Editing your OC with your account password','Your OC page is always read-only. Press EDIT MY OC PROFILE and enter the same password you created when registering your website account (not a new one). Only after it is verified can you edit. Use SAVE CHANGES to save or CANCEL to discard. Your password is never stored in the browser and administrators cannot see anyone\'s password.'],
+  ['Relationships, family tree and gallery','Open the full archive from the OC page to see the family tree, relationships, gallery and timeline. You can describe your OC\'s relationships in the profile editor.'],
+  ['Community rules','Respect every member. No impersonation. No hateful, harassing, abusive content or content unsuitable for minors. Do not use other people\'s art or images without permission. For fan fun only: no commercial use.'],
+  ['Privacy and account security','Never share your password and use one that is unique to this site. Do not put sensitive real-life information (home address, phone number, etc.) in an OC profile.'],
+  ['Report problems or inappropriate content','Contact the staff through the JAKDF Discord server with a screenshot or the name of the profile concerned.']],close:'Close'},
+ ja:{t:'概要・ご利用ガイド・コミュニティルール',warnT:'重要なお知らせ',warn:'JAKDF Personnel Network は、夢ショッパー（Yume Shippers）およびオリジナルキャラクター（OC）ファンのためだけに作られた、非公式のファンメイド・コミュニティ企画です。公式のウェブサイト・サービス・組織・プラットフォームではなく、『怪獣8号』の制作者・出版社・権利者・公式団体とは一切関係ありません。ファン交流とロールプレイ目的のみで、JAKDF Discordサーバーのメンバーだけが利用できます。',
+  s:[['利用できる人','JAKDF Discordサーバーのメンバーである必要があります。Discordに参加しているだけでは、自動的にサイトのアカウントは作成されません。メンバーごとに別途アカウント登録が必要です。メンバー確認はサーバー側で行われます。'],
+  ['登録とログイン','「新規登録」を選び、Discordユーザー名（@で始まる）と8文字以上のパスワードを入力します。以降は同じ情報でログインできます。登録完了済みのメンバーが再度登録を求められることはありません。'],
+  ['隊員プロフィールとOCの作成','アカウント作成後、4ステップのフォーム（個人情報・配属・顔写真・確認）に入力します。「下書き保存」はいつでも可能で、保存した内容はページを更新しても残ります。'],
+  ['隊員身上書（Dossier）','承認されると、登録した実際のデータからA4形式の書類が作られます。PDF・画像でダウンロード、共有、印刷ができます。左下のメニューからいつでも再表示できます。'],
+  ['アカウントのパスワードでOCを編集','OCページは常に閲覧専用です。EDIT MY OC PROFILE を押し、アカウント登録時に作成した同じパスワード（新しいものではありません）を入力してください。確認後のみ編集できます。SAVE CHANGES で保存、CANCEL で破棄します。パスワードはブラウザに保存されず、管理者も誰のパスワードも見ることはできません。'],
+  ['関係・家系図・ギャラリー','OCページからアーカイブ全体を開くと、家系図・関係図・ギャラリー・年表を見られます。OCの関係はプロフィール編集で記述できます。'],
+  ['コミュニティルール','すべてのメンバーを尊重してください。なりすまし、ヘイト・嫌がらせ・虐待的な内容、未成年に不適切な内容は禁止です。他人の作品や画像を無断で使用しないでください。ファンの楽しみのみが目的で、商用利用は禁止です。'],
+  ['プライバシーとアカウントの安全','パスワードは誰にも教えず、他のサイトと使い回さないでください。OCプロフィールには、現実の住所や電話番号などの機微な個人情報を書かないでください。'],
+  ['問題・不適切なコンテンツの報告','JAKDF Discordサーバーのスタッフに、スクリーンショットか該当プロフィール名を添えて連絡してください。']],close:'閉じる'}};
+function guide(){document.getElementById('jguide')?.remove();const g=G[LG()],d=Object.assign(document.createElement('div'),{id:'jguide',role:'dialog'});
+ d.innerHTML=`<div class="in"><p><select id="gl" aria-label="Language">${[['th','ไทย'],['en','English'],['ja','日本語']].map(([v,l])=>`<option value="${v}" ${v==LG()?'selected':''}>${l}</option>`).join('')}</select><button id="gx">${esc(g.close)}</button></p><h2>${esc(g.t)}</h2>
+ <div class="warn"><b>${esc(g.warnT)}</b><br>${esc(g.warn)}</div>${g.s.map(([h,p],i)=>`<h3>${i+1}. ${esc(h)}</h3><p>${esc(p)}</p>`).join('')}<p><button id="gx2">${esc(g.close)}</button></p></div>`;
+ document.body.append(d);d.querySelector('#gx').onclick=d.querySelector('#gx2').onclick=()=>d.remove();
+ d.querySelector('#gl').onchange=e=>{try{localStorage.setItem('jakdf-gate-lang2',e.target.value)}catch(x){}guide();nav()}}
+window.JAKDF_GUIDE=guide;
+if(!sb)return;
+
+let me,role='member',P={},step=0,img=null,pos={z:1,x:0,y:0},X,busy=false,view='';
 const box=()=>{X=X||Object.assign(document.createElement('div'),{id:'jx'});document.body.append(X);X.innerHTML='';return X};
+const closeBox=()=>{X&&X.remove();X=null;view=''};
 const email=u=>u.replace(/^@/,'').trim().toLowerCase()+'@jakdf.invalid';
 const ask=q=>new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<p>${esc(q)}</p><input style="width:100%"><p style="display:flex;gap:8px"><button>OK</button><button type="button">ยกเลิก</button></p>`;X.append(d);d.showModal();
  d.querySelector('button').onclick=()=>{const v=d.querySelector('input').value.trim();d.remove();ok(v)};d.querySelector('[type=button]').onclick=()=>{d.remove();ok('')}});
@@ -1050,55 +1142,151 @@ function applyTheme(t){const s=document.documentElement.style,m={'--pri':t.prima
  document.body.style.backgroundImage=t.bgImage?`url("${String(t.bgImage).replace(/["\\\n]/g,'')}")`:'';document.body.style.backgroundSize='cover'}
 const loadTheme=async()=>{const{data}=await sb.from('site_settings').select('value').eq('key','active_theme').maybeSingle();data&&applyTheme(data.value)};
 sb.channel('jtheme').on('postgres_changes',{event:'*',schema:'public',table:'site_settings'},loadTheme).subscribe();
-/* auth hook (ผูกกับ lobby เดิม: ล็อกอิน/สมัครแล้วสร้าง Supabase session จริงเพื่อให้ RLS ทำงาน) */
+/* auth hook */
 window.JAKDF_AUTH=async(u,p)=>{try{const c={email:email(u),password:p};const r=await sb.auth.signInWithPassword(c);if(r.error)return r.error.message;setTimeout(gate,50);return''}catch(e){return String(e.message||e)}};
+/* floating menu: Dossier / My OC / Guide / language */
+function nav(){document.getElementById('jnav')?.remove();const n=Object.assign(document.createElement('div'),{id:'jnav'});
+ const b=(t,f)=>{const e=Object.assign(document.createElement('button'),{textContent:t,type:'button'});e.onclick=f;n.append(e)};
+ if(P.status==='enlisted'){b('📄 '+tx('dossier'),()=>dossier(false));b('👤 '+tx('myoc'),()=>ocbio())}
+ b('ℹ '+tx('guide'),guide);const s=document.createElement('select');s.setAttribute('aria-label',tx('lang'));
+ [['th','ไทย'],['en','EN'],['ja','日本語']].forEach(([v,l])=>s.add(new Option(l,v,false,v==LG())));
+ s.onchange=()=>{try{localStorage.setItem('jakdf-gate-lang2',s.value)}catch(x){}rerender();nav()};n.append(s);document.body.append(n)}
+function rerender(){if(view==='wizard'){grab();wizard()}else if(view==='dossier')dossier(false);else if(view==='oc'&&!editing)ocbio();else if(view==='oc')toast(tx('discard').split('.')[0],true)}
 /* gate */
 async function gate(){const{data:{user}}=await sb.auth.getUser();if(!user)return;me=user;
  const[a,b,m,c]=await Promise.all([sb.from('profiles').select('status').eq('id',me.id).maybeSingle(),sb.from('user_roles').select('role').eq('user_id',me.id).maybeSingle(),
   sb.from('site_settings').select('value').eq('key','maintenance').maybeSingle(),sb.from('personnel').select('*').eq('user_id',me.id).maybeSingle()]);
- role=b.data?.role||'member';P=c.data||{};if(done)P.status='enlisted';loadTheme();
- if(a.data?.status==='suspended'){box().innerHTML='<div class="w c e">บัญชีถูกระงับ</div>';return}
- if(m.data?.value===true&&R[role]<2){box().innerHTML='<div class="w c"><h2>ปิดปรับปรุงระบบชั่วคราว</h2></div>';return}
- if(P.status!=='enlisted'&&R[role]<2)return wizard();
- if(P.status!=='enlisted'){admin('users');return}/* บัญชีทีมงาน: เข้าหลังบ้านโดยตรง ไม่ต้องลงทะเบียนกำลังพล */
- X&&X.remove();X=null;if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');document.body.append(f)}}
+ role=b.data?.role||'member';P=c.data||{};loadTheme();
+ if(a.data?.status==='suspended'){box().innerHTML='<div class="w c e">บัญชีถูกระงับ / Account suspended</div>';return}
+ if(m.data?.value===true&&R[role]<2){box().innerHTML='<div class="w c"><h2>ปิดปรับปรุงระบบชั่วคราว / Under maintenance</h2></div>';return}
+ if(P.status!=='enlisted'&&R[role]<2){/* กลับมาทำต่อจากขั้นที่ค้างไว้ ไม่เริ่มใหม่ */step=P.photo_path?3:(P.first_name&&P.dob&&P.height_cm?1:0);return wizard()}
+ if(P.status!=='enlisted'){admin('users');return}/* บัญชีทีมงาน: เข้าหลังบ้านโดยตรง */
+ closeBox();document.getElementById('jg')?.remove();
+ if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');document.body.append(f)}nav()}
 /* wizard */
-const T=['ข้อมูลส่วนตัว','การมอบหมาย','รูปถ่าย','ตรวจสอบ'],
-inp=(k,l,t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(P[k])}" ${x}></label>`,
-sel=(k,l,o)=>`<label>${l}<select name="${k}">${o.map(v=>`<option ${P[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`;
-function wizard(){const body=[
-`<div class="f">${inp('first_name','ชื่อ (First Name) *','text','required')}${inp('last_name','นามสกุล (Last Name) *')}${inp('name_ja','ชื่อภาษาญี่ปุ่น (日本語名)','text','lang="ja"')}${inp('name_ja_kana','คำอ่าน (ふりがな)','text','lang="ja"')}
-${inp('callsign','Callsign / Codename')}${inp('dob','วันเกิด (ไทม์ไลน์ 2020+) *','date')}${inp('city','เมืองปัจจุบัน *')}${inp('country','ประเทศปัจจุบัน *')}${inp('nationality','สัญชาติ *')}
-${sel('gender','เพศ *',['','Male','Female','Unspecified','Other'])}${inp('height_cm','ส่วนสูง (cm) *','number','min=50 max=260')}${inp('weight_kg','น้ำหนัก (kg) *','number','min=10 max=400')}${sel('blood_type','กรุ๊ปเลือด',['','A+','A-','B+','B-','AB+','AB-','O+','O-'])}</div>`,
-`<div class="f">${inp('weapon_id','Weapon ID (พิมพ์ NOT ASSIGNED ได้)')}${inp('weapon_type','ประเภทอาวุธ')}${sel('base','ฐานที่ประจำการ',['','1st Division (Shibuya)','2nd Division (Shinagawa)','3rd Division (Tachikawa)','4th Division (Yokohama)','Central Command HQ'])}${sel('role_unit','บทบาท',['','Field Assault','Reconnaissance','Tactical Support','Long-Range Sniper','Combat Medical','R&D / Weapons'])}</div>
-<label>Unleashed Combat Power: <b id="cpv">${P.combat_power??50}%</b><input name="combat_power" type="range" min="0" max="100" value="${P.combat_power??50}" oninput="cpv.textContent=this.value+'%'"></label><label>หมายเหตุ<textarea name="remarks" rows="3">${esc(P.remarks)}</textarea></label>`,
-`<p>JPG/PNG/WebP · 3:4 (ส่งออก 900×1200)</p><input type="file" id="fl" accept="image/jpeg,image/png,image/webp"><div class="row"><canvas id="cv" width="300" height="400" style="border:1px solid var(--sub);max-width:100%"></canvas><div>
-<label>ซูม<input type="range" id="zm" min="1" max="3" step=".05" value="1"></label><label>ซ้าย-ขวา<input type="range" id="px" min="-100" max="100" value="0"></label><label>ขึ้น-ลง<input type="range" id="py" min="-100" max="100" value="0"></label></div></div>`,'<dl id="rv"></dl>'][step];
- box().innerHTML=`<div class="w c"><h2>ลงทะเบียนกำลังพล · ขั้น ${step+1}/4 — ${T[step]}</h2><div class="st">${T.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${body}<p id="je" class="e" role="alert"></p>
-<div class="row">${step?'<button id="bk">ย้อนกลับ</button>':''}<button id="dr">บันทึกร่าง</button><button class="p" id="nx">${step==3?'ยืนยันเข้าประจำการ':'ถัดไป'}</button></div></div>`;
- const say=m=>$('#je').textContent=m;if(step==2)cropper(say);
- if(step==3)$('#rv').innerHTML=['first_name','last_name','name_ja','dob','city','country','nationality','gender','height_cm','weight_kg','base','weapon_id','combat_power'].map(k=>`<dt>${k}</dt><dd>${esc(P[k])||'—'}</dd>`).join('');
- const grab=()=>X.querySelectorAll('[name]').forEach(e=>P[e.name]=e.type==='number'||e.type==='range'?(e.value===''?null:+e.value):e.value||null);
- const save=async()=>{grab();if(step==2&&img&&!await upload(say))return false;const{id,personnel_id,status,enlisted_at,created_at,updated_at,...row}=P;
+const inp=(k,t='text',x='',req=false)=>`<label>${esc(fl(k))}${req?' *':''}<input name="${k}" type="${t}" value="${esc(P[k])}" ${x}></label>`,
+sel=(k,o,req=false)=>`<label>${esc(fl(k))}${req?' *':''}<select name="${k}">${o.map(v=>`<option ${P[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`;
+const grab=()=>X&&X.querySelectorAll('[name]').forEach(e=>{if(e.name.startsWith('oc.'))return;P[e.name]=e.type==='number'||e.type==='range'?(e.value===''?null:+e.value):e.value||null});
+const say=m=>{const e=$('#je');e&&(e.textContent=m)};
+function wizard(){view='wizard';const body=[
+`<div class="f">${inp('first_name','text','required',1)}${inp('last_name','text','',1)}${inp('name_ja','text','lang="ja"')}${inp('name_ja_kana','text','lang="ja"')}
+${inp('callsign')}${inp('dob','date','',1)}${inp('city','text','',1)}${inp('country','text','',1)}${inp('nationality','text','',1)}
+${sel('gender',['','Male','Female','Unspecified','Other'],1)}${inp('height_cm','number','min=50 max=260',1)}${inp('weight_kg','number','min=10 max=400',1)}${sel('blood_type',['','A+','A-','B+','B-','AB+','AB-','O+','O-'])}</div>`,
+`<div class="f">${inp('weapon_id')}${inp('weapon_type')}${sel('base',['','1st Division (Shibuya)','2nd Division (Shinagawa)','3rd Division (Tachikawa)','4th Division (Yokohama)','Central Command HQ'])}${sel('role_unit',['','Field Assault','Reconnaissance','Tactical Support','Long-Range Sniper','Combat Medical','R&D / Weapons'])}</div>
+<label>${esc(fl('combat_power'))}: <b id="cpv">${P.combat_power??50}%</b><input name="combat_power" type="range" min="0" max="100" value="${P.combat_power??50}" oninput="cpv.textContent=this.value+'%'"></label><label>${esc(tx('remarks'))}<textarea name="remarks" rows="3">${esc(P.remarks)}</textarea></label>`,
+`<p>${esc(tx('photoHint'))}</p>${P.photo_path&&!img?`<p><small>${esc(tx('photoSaved'))}</small></p>`:''}<input type="file" id="fl" accept="image/jpeg,image/png,image/webp"><div class="row"><canvas id="cv" width="300" height="400" style="border:1px solid var(--sub);max-width:100%"></canvas><div>
+<label>${esc(tx('zoom'))}<input type="range" id="zm" min="1" max="3" step=".05" value="${pos.z}"></label><label>${esc(tx('lr'))}<input type="range" id="px" min="-100" max="100" value="${pos.x}"></label><label>${esc(tx('ud'))}<input type="range" id="py" min="-100" max="100" value="${pos.y}"></label></div></div>`,'<div id="rv"></div>'][step];
+ box().innerHTML=`<div class="w c"><h2>${esc(tx('wTitle'))} · ${esc(tx('step'))} ${step+1}/4 — ${esc(tx('s'+step))}</h2><div class="st">${[0,1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${body}<p id="je" class="e" role="alert"></p>
+<div class="row">${step?`<button id="bk">${esc(tx('back'))}</button>`:''}<button id="dr">${esc(tx('draft'))}</button><button class="p" id="nx">${esc(step==3?tx('confirm'):tx('next'))}</button></div><p><small>${esc(tx('saveDraftNote'))}</small></p></div>`;
+ if(step==2)cropper();
+ if(step==3)$('#rv').innerHTML=['first_name','last_name','name_ja','dob','city','country','nationality','gender','height_cm','weight_kg','base','weapon_id','combat_power'].map(k=>`<div class="kv"><b>${esc(fl(k))}</b><span>${esc(P[k])||'—'}</span></div>`).join('');
+ const lock=on=>X.querySelectorAll('button').forEach(b=>b.disabled=on);
+ const save=async()=>{grab();if(step==2&&img&&!await upload())return false;const{id,personnel_id,status,enlisted_at,created_at,updated_at,...row}=P;
   const{error}=await sb.from('personnel').upsert({...row,user_id:me.id},{onConflict:'user_id'});if(error)say(error.message);return!error};
- $('#dr').onclick=async()=>{if(await save())say('บันทึกร่างแล้ว')};$('#bk')&&($('#bk').onclick=async()=>{await save();step--;wizard()});
- $('#nx').onclick=async()=>{grab();const need=[['first_name','last_name','dob','city','country','nationality','gender','height_cm','weight_kg'],[],['photo_path'],[]][step].filter(k=>!P[k]);
-  if(need.length)return say('กรุณากรอก/อัปโหลด: '+need.join(', '));if(!await save())return;if(step<3){step++;return wizard()}
-  const{data,error}=await sb.rpc('enlist');if(error)return say(error.message);P.personnel_id=data;P.status='enlisted';cinema()}}
-function cropper(say){const cv=$('#cv'),x=cv.getContext('2d'),draw=()=>{x.fillStyle='#ccd';x.fillRect(0,0,300,400);if(!img)return;const s=Math.max(300/img.width,400/img.height)*pos.z;x.drawImage(img,150-img.width*s/2+pos.x*2,200-img.height*s/2+pos.y*2,img.width*s,img.height*s)};
- $('#fl').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8e6)return say('ไฟล์ใหญ่เกิน 8MB');const i=new Image();i.onload=()=>{img=i;draw()};i.src=URL.createObjectURL(f)};
+ const run=f=>async()=>{if(busy)return;busy=true;lock(true);try{await f()}catch(e){say(String(e.message||e))}finally{busy=false;X&&lock(false)}};
+ $('#dr').onclick=run(async()=>{if(await save())say(tx('saved'))});$('#bk')&&($('#bk').onclick=run(async()=>{await save();step--;wizard()}));
+ $('#nx').onclick=run(async()=>{grab();const need=[['first_name','last_name','dob','city','country','nationality','gender','height_cm','weight_kg'],[],img||P.photo_path?[]:['photo'],[]][step].filter(k=>!P[k]);
+  if(need.length)return say(tx('need')+need.map(k=>k==='photo'?tx('s2'):fl(k)).join(', '));if(!await save())return;if(step<3){step++;return wizard()}
+  const{data,error}=await sb.rpc('enlist');if(error)return say(error.message);P.personnel_id=Array.isArray(data)?data[0]:(data&&data.personnel_id)||data;P.status='enlisted';cinema()})}
+function cropper(){const cv=$('#cv'),x=cv.getContext('2d'),draw=()=>{x.fillStyle='#ccd';x.fillRect(0,0,300,400);if(!img)return;const s=Math.max(300/img.width,400/img.height)*pos.z;x.drawImage(img,150-img.width*s/2+pos.x*2,200-img.height*s/2+pos.y*2,img.width*s,img.height*s)};
+ $('#fl').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8e6)return say(tx('big'));const i=new Image();i.onload=()=>{img=i;draw()};i.src=URL.createObjectURL(f)};
  for(const[id,k]of[['zm','z'],['px','x'],['py','y']])$('#'+id).oninput=e=>{pos[k]=+e.target.value;draw()};draw()}
-async function upload(say){const o=document.createElement('canvas');o.width=900;o.height=1200;const x=o.getContext('2d'),k=3,s=Math.max(300/img.width,400/img.height)*pos.z*k;
+async function upload(){const o=document.createElement('canvas');o.width=900;o.height=1200;const x=o.getContext('2d'),k=3,s=Math.max(300/img.width,400/img.height)*pos.z*k;
  x.drawImage(img,450-img.width*s/2+pos.x*2*k,600-img.height*s/2+pos.y*2*k,img.width*s,img.height*s);const b=await new Promise(r=>o.toBlob(r,'image/webp',.95)),path=`${me.id}/portrait.webp`;
  const{error}=await sb.storage.from('portraits').upload(path,b,{upsert:true,contentType:'image/webp'});if(error){say(error.message);return false}P.photo_path=path;return true}
-function cinema(){const c=Object.assign(document.createElement('div'),{id:'jcine'});document.body.append(c);
- const W='ยินดีต้อนรับสู่กองกำลังป้องกันไคจู<br><br>นับจากวินาทีนี้เป็นต้นไป คุณไม่ได้เป็นเพียงพลเมืองธรรมดาอีกต่อไป แต่คือหนึ่งในกำลังสำคัญที่ได้รับมอบหมายให้ยืนหยัดต่อหน้าภัยคุกคามจากไคจู<br><br>จงฝึกฝนความสามารถ ปกป้องผู้คน และรักษาชีวิตของผู้ที่อยู่เบื้องหลังคุณ<br><br>ภารกิจของคุณเริ่มต้นขึ้นแล้ว<br><br><b>WELCOME, OFFICER.</b>';
- const S=['<b>PERSONNEL DATABASE CONNECTING…</b>',`<b>IDENTITY VERIFIED</b><br><br>${esc(P.personnel_id)}<br>${esc(P.first_name)} ${esc(P.last_name)} ${esc(P.name_ja)}`,`<b>ENLISTMENT APPROVED</b><p>${W}</p><button id="jen">ENTER PERSONNEL DASHBOARD</button>`];let i=0;
- const show=()=>{c.innerHTML=`<div>${S[i]}</div>`;requestAnimationFrame(()=>c.firstChild.classList.add('on'));if(i<2)setTimeout(()=>{c.firstChild.classList.remove('on');i++;setTimeout(show,900)},2600);else $('#jen').onclick=enter};setTimeout(show,800)
- const enter=()=>{try{c.remove();done=true;P.status='enlisted';X&&X.remove();X=null;const lb=document.getElementById('jg');lb&&lb.remove();
-  if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');document.body.append(f)}
-  window.scrollTo(0,0);if(location.hash==='#home'||!location.hash)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash='#home';
-  gate().catch(()=>{})}catch(e){location.hash='#home';location.reload()}}}
+/* cinema: กันซ้อนหลายชั้น (สาเหตุที่ปุ่ม ENTER กดไม่ติด) และผูกปุ่มด้วย querySelector ของชั้นตัวเอง */
+function cinema(){document.querySelectorAll('#jcine').forEach(e=>e.remove());const c=Object.assign(document.createElement('div'),{id:'jcine'});document.body.append(c);
+ const S=[`<b>${tx('c0')}</b>`,`<b>${tx('c1')}</b><br><br>${esc(P.personnel_id)}<br>${esc(P.first_name)} ${esc(P.last_name)} ${esc(P.name_ja)}`,`<b>${tx('c2')}</b><p>${tx('welcome')}</p><p><b>WELCOME, OFFICER.</b></p><button id="jen" type="button">${tx('enterDash')}</button>`];let i=0,alive=true;
+ const show=()=>{if(!alive||!c.isConnected)return;c.innerHTML=`<div>${S[i]}</div>`;requestAnimationFrame(()=>c.firstChild&&c.firstChild.classList.add('on'));
+  if(i<2)setTimeout(()=>{if(!alive)return;c.firstChild&&c.firstChild.classList.remove('on');i++;setTimeout(show,900)},2600);
+  else c.querySelector('#jen').onclick=()=>{alive=false;c.remove();document.getElementById('jg')?.remove();dossier(true)}};setTimeout(show,800)}
+/* ===== Personnel Dossier: วาดลง canvas A4 จากข้อมูลจริงที่บันทึก (ใช้ภาพเดียวกันทั้งแสดงผล PNG PDF แชร์ พิมพ์) ===== */
+let portraitImg=null,portraitFor='';
+async function loadPortrait(){if(!P.photo_path||portraitFor===P.photo_path)return;try{const{data,error}=await sb.storage.from('portraits').download(P.photo_path);if(error||!data)return;const u=URL.createObjectURL(data);portraitImg=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});portraitFor=P.photo_path}catch(e){}}
+const loadLogo=()=>new Promise(r=>{if(!window.JAKDF_LOGO)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=window.JAKDF_LOGO});
+async function renderDossier(){const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),NAVY='#101B29',TEAL='#00A58C',F="'Noto Sans Thai','Noto Sans JP',sans-serif";
+ try{await Promise.all(['700 20px "Noto Sans Thai"','400 20px "Noto Sans Thai"','400 20px "Noto Sans JP"','700 20px Orbitron'].map(f=>document.fonts.load(f,'ก日A')))}catch(e){}
+ const logo=await loadLogo();await loadPortrait();
+ x.fillStyle='#f6f8fa';x.fillRect(0,0,W,H);x.strokeStyle=NAVY;x.lineWidth=3;x.strokeRect(30,30,W-60,H-60);x.strokeStyle='#00DDBC';x.lineWidth=1;x.strokeRect(40,40,W-80,H-80);
+ x.fillStyle=NAVY;x.fillRect(40,40,W-80,220);
+ if(logo){const h=150,w=h*logo.width/logo.height;x.drawImage(logo,80,75,Math.min(w,260),h)}
+ x.fillStyle='#00DDBC';x.font='700 24px Orbitron,'+F;x.textBaseline='alphabetic';x.fillText('JAPAN ANTI-KAIJU DEFENSE FORCE',380,130);x.fillStyle='#fff';x.font='700 48px Orbitron,'+F;x.fillText('PERSONNEL DOSSIER',380,195);
+ x.fillStyle='#9fb3c3';x.font='400 20px '+F;x.fillText('UNOFFICIAL FAN PROJECT · FAN-MADE OC',380,235);
+ /* portrait */
+ const px=90,py=320,pw=390,ph=520;x.fillStyle='#dfe6ec';x.fillRect(px,py,pw,ph);
+ if(portraitImg)x.drawImage(portraitImg,px,py,pw,ph);else{x.fillStyle='#8a99a8';x.font='400 22px '+F;x.textAlign='center';x.fillText('NO PORTRAIT',px+pw/2,py+ph/2);x.textAlign='left'}
+ x.strokeStyle=NAVY;x.lineWidth=3;x.strokeRect(px,py,pw,ph);x.fillStyle=TEAL;x.fillRect(px,py+ph+14,pw,6);
+ const rx=540,rw=W-rx-90;x.fillStyle='#5b6b7c';x.font='700 20px '+F;x.fillText('PERSONNEL ID',rx,350);x.fillStyle=NAVY;x.font='700 54px Orbitron,'+F;x.fillText(String(P.personnel_id||'—'),rx,415);
+ x.font='700 44px '+F;x.fillText(fit(x,`${P.first_name||''} ${P.last_name||''}`.trim(),rw),rx,490);x.fillStyle=TEAL;x.font='400 36px '+F;x.fillText(fit(x,[P.name_ja,P.name_ja_kana?`（${P.name_ja_kana}）`:''].filter(Boolean).join(' '),rw),rx,540);
+ if(P.callsign){x.fillStyle='#5b6b7c';x.font='400 26px '+F;x.fillText('CALLSIGN: '+fit(x,P.callsign,rw-170),rx,590)}
+ /* Unleashed Combat Power gauge */
+ const cp=Math.max(0,Math.min(100,+P.combat_power||0));x.fillStyle='#5b6b7c';x.font='700 20px '+F;x.fillText('UNLEASHED COMBAT POWER',rx,660);x.fillStyle='#dfe6ec';x.fillRect(rx,680,rw,34);x.fillStyle='#00DDBC';x.fillRect(rx,680,rw*cp/100,34);x.strokeStyle=NAVY;x.lineWidth=2;x.strokeRect(rx,680,rw,34);x.fillStyle=NAVY;x.font='700 36px Orbitron,'+F;x.fillText(cp+'%',rx,764);
+ /* data grid */
+ const rows=[['dob',P.dob],['nationality',P.nationality],['gender',P.gender],['blood_type',P.blood_type],['height_cm',P.height_cm!=null?P.height_cm+' cm':''],['weight_kg',P.weight_kg!=null?P.weight_kg+' kg':''],['city',P.city],['country',P.country],['base',P.base],['role_unit',P.role_unit],['weapon_id',P.weapon_id],['weapon_type',P.weapon_type]];
+ const gx=[90,660],gw=490;let y=930;x.fillStyle=NAVY;x.font='700 26px Orbitron,'+F;x.fillText('SERVICE RECORD',90,y-40);x.fillStyle='#00DDBC';x.fillRect(90,y-28,W-180,3);
+ rows.forEach(([k,v],i)=>{const cx=gx[i%2],cy=y+Math.floor(i/2)*104;x.fillStyle='#5b6b7c';x.font='700 18px '+F;x.fillText(fl(k).toUpperCase(),cx,cy+10);x.fillStyle=NAVY;x.font='400 32px '+F;x.fillText(fit(x,String(v||'—'),gw),cx,cy+52);x.fillStyle='#d0d9e1';x.fillRect(cx,cy+68,gw,1)});
+ if(P.remarks){y=y+6*104+20;x.fillStyle='#5b6b7c';x.font='700 18px '+F;x.fillText(fl('remarks').toUpperCase(),90,y);x.fillStyle=NAVY;x.font='400 26px '+F;wrap(x,P.remarks,W-180).slice(0,3).forEach((l,i)=>x.fillText(l,90,y+40+i*38))}
+ /* footer */
+ x.fillStyle=NAVY;x.fillRect(40,H-210,W-80,170);x.fillStyle='#9fb3c3';x.font='400 20px '+F;wrap(x,tx('unofficial'),W-200).slice(0,3).forEach((l,i)=>x.fillText(l,80,H-160+i*30));x.fillStyle='#00DDBC';x.font='700 20px Orbitron,'+F;x.fillText(tx('issued').toUpperCase()+': '+new Date().toISOString().slice(0,10),80,H-60);
+ return cv}
+function fit(x,t,w){t=String(t||'');if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function wrap(x,t,w){const out=[];String(t).split('\n').forEach(p=>{let cur='';for(const ch of Array.from(p)){if(x.measureText(cur+ch).width>w){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
+const toBlob=(cv,t,q)=>new Promise(r=>cv.toBlob(r,t,q));
+const save1=(blob,name)=>{const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+async function makePdf(cv){const jpg=new Uint8Array(await(await toBlob(cv,'image/jpeg',.92)).arrayBuffer()),enc=new TextEncoder(),parts=[],off=[];let len=0;const add=b=>{b=typeof b==='string'?enc.encode(b):b;parts.push(b);len+=b.length};
+ add('%PDF-1.4\n');const obj=(n,s,bin)=>{off[n]=len;add(`${n} 0 obj\n${s}`);if(bin){add('\nstream\n');add(bin);add('\nendstream')}add('\nendobj\n')};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>');
+ const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(4,`<< /Length ${cs.length} >>`,enc.encode(cs));obj(5,`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
+ const xr=len;add(`xref\n0 6\n0000000000 65535 f \n`+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+async function dossier(fromCinema){view='dossier';const w=box();w.innerHTML=`<div class="w"><div class="c"><h2>${esc(tx('dossier'))}</h2><div class="tb"><button class="p" id="d-pdf">${esc(tx('pdf'))}</button><button id="d-img">${esc(tx('img'))}</button><button id="d-sh">${esc(tx('share'))}</button><button id="d-pr">${esc(tx('print'))}</button><button class="p" id="d-base">${esc(tx('base'))}</button>${fromCinema?'':`<button id="d-x">${esc(tx('close'))}</button>`}</div><p id="je" class="e" role="alert"></p><p>${esc(tx('loading'))}</p><div id="dw"></div></div></div>`;
+ let cv;try{cv=await renderDossier()}catch(e){say(tx('failed')+(e.message||e));return}if(view!=='dossier')return;cv.className='dc';cv.id='dcv';cv.setAttribute('role','img');cv.setAttribute('aria-label',tx('dossier'));$('#dw').replaceWith(cv);w.querySelector('p:not(.e)')?.remove();
+ const nm=`JAKDF-${P.personnel_id||'dossier'}`.replace(/[^\w.-]/g,'_'),guard=f=>async()=>{try{await f()}catch(e){say(tx('failed')+(e.message||e))}};
+ $('#d-img').onclick=guard(async()=>save1(await toBlob(cv,'image/png'),nm+'.png'));$('#d-pdf').onclick=guard(async()=>save1(await makePdf(cv),nm+'.pdf'));
+ $('#d-pr').onclick=guard(async()=>{document.getElementById('jprint')?.remove();const p=Object.assign(document.createElement('div'),{id:'jprint'}),i=new Image();i.src=cv.toDataURL('image/png');await i.decode().catch(()=>{});p.append(i);document.body.append(p);window.print();setTimeout(()=>p.remove(),1500)});
+ $('#d-sh').onclick=guard(async()=>{const blob=await toBlob(cv,'image/png'),f=new File([blob],nm+'.png',{type:'image/png'});/* แชร์เฉพาะภาพเอกสาร + ลิงก์หน้าเว็บสาธารณะ ไม่แนบ URL ของ storage หรือ id ภายใน */
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'JAKDF Personnel Dossier'});return}
+  if(navigator.share){await navigator.share({title:'JAKDF Personnel Dossier',url:location.origin+location.pathname});return}
+  await navigator.clipboard.writeText(location.origin+location.pathname);toast(tx('shared'))});
+ $('#d-base').onclick=()=>ocbio();$('#d-x')&&($('#d-x').onclick=()=>{closeBox()});
+ if(fromCinema)nav()}
+/* ===== OC Bio: อ่านอย่างเดียวเป็นค่าเริ่มต้น แก้ไขได้หลังยืนยันรหัสผ่านฝั่งเซิร์ฟเวอร์เท่านั้น ===== */
+let editing=false,dirty=false,lockUntil=0,fails=0;
+const ocv=k=>(P.oc_bio||{})[k];
+function ocbio(){view='oc';editing=false;dirty=false;const w=box();
+ const sc=['first_name','last_name','name_ja','name_ja_kana','callsign','dob','gender','nationality','city','country','height_cm','weight_kg','blood_type','base','role_unit','weapon_id','weapon_type','combat_power','remarks'];
+ w.innerHTML=`<div class="w"><div class="c"><h2>${esc(tx('ocTitle'))} <small>· ${esc(tx('ro'))}</small></h2><p><b>${esc(P.personnel_id||'')}</b></p><div class="row"><button class="p" id="o-ed">${esc(tx('editBtn'))}</button><button id="o-dos">${esc(tx('dossier'))}</button><button id="o-ar">${esc(tx('archive'))}</button><button id="o-x">${esc(tx('close'))}</button></div><p id="je" class="e" role="alert"></p></div>
+ <div class="c"><h3>${esc(tx('basic'))}</h3>${sc.map(k=>`<div class="kv"><b>${esc(fl(k))}</b><span>${esc(k==='combat_power'&&P[k]!=null?P[k]+'%':P[k])||'—'}</span></div>`).join('')}</div>
+ <div class="c">${OCF.map(([k,l])=>`<div class="kv"><b>${esc(l[IX()])}</b><span>${esc(ocv(k))||'—'}</span></div>`).join('')}</div></div>`;
+ $('#o-x').onclick=closeBox;$('#o-dos').onclick=()=>dossier(false);$('#o-ar').onclick=()=>{closeBox();location.hash='#personnel'};$('#o-ed').onclick=startEdit}
+const rpcMissing=e=>e&&(e.code==='PGRST202'||/could not find the function|does not exist/i.test(e.message||''));
+function pwDialog(){return new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<form method="dialog"><h3>${esc(tx('pwT'))}</h3><p>${esc(tx('pwL'))}</p><input type="password" autocomplete="current-password" placeholder="${esc(tx('pwPh'))}" style="width:100%" aria-label="${esc(tx('pwPh'))}"><p class="e" role="alert" id="pe"></p><p class="row" style="display:flex;gap:8px"><button class="p" id="pk" type="submit">OK</button><button type="button" id="pc">${esc(tx('cancel'))}</button></p></form>`;X.append(d);d.showModal();
+  const i=d.querySelector('input'),pe=d.querySelector('#pe');i.focus();let b=false;
+  d.querySelector('#pc').onclick=()=>{d.remove();ok(false)};d.addEventListener('cancel',()=>{d.remove();ok(false)});
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(b)return;const wait=Math.ceil((lockUntil-Date.now())/1e3);if(wait>0){pe.textContent=tx('pwLock')+wait+' '+tx('sec');return}
+   if(!i.value)return;b=true;d.querySelector('#pk').disabled=true;const{data,error}=await sb.rpc('verify_oc_edit_password',{pw:i.value});i.value='';b=false;d.querySelector('#pk').disabled=false;
+   if(error){pe.textContent=rpcMissing(error)?tx('noSrv'):error.message;return}
+   if(data&&data.ok){d.remove();ok(true);return}
+   fails++;if(data&&data.retry_after>0){lockUntil=Date.now()+data.retry_after*1e3;pe.textContent=tx('pwLock')+data.retry_after+' '+tx('sec')}else{if(fails>=5){lockUntil=Date.now()+30e3;fails=0}pe.textContent=tx('pwBad')}}})}
+async function startEdit(){if(await pwDialog()){toast(tx('unlocked'));editForm()}}
+function editForm(){view='oc';editing=true;dirty=false;const w=box();
+ const ta=(k,l)=>`<label>${esc(l)}<textarea name="oc.${k}" maxlength="3000" rows="4">${esc(ocv(k))}</textarea></label>`;
+ w.innerHTML=`<div class="w"><div class="c"><h2>${esc(tx('ocTitle'))}</h2><p id="je" class="e" role="alert"></p><div class="row"><button class="p" id="o-sv">${esc(tx('save'))}</button><button id="o-cn">${esc(tx('cancel'))}</button></div></div>
+ <div class="c"><h3>${esc(tx('basic'))}</h3><div class="f">${inp('first_name','text','required maxlength=80',1)}${inp('last_name','text','maxlength=80',1)}${inp('name_ja','text','lang="ja" maxlength=80')}${inp('name_ja_kana','text','lang="ja" maxlength=80')}${inp('callsign','text','maxlength=80')}${inp('dob','date','',1)}${inp('nationality','text','maxlength=80',1)}${inp('city','text','maxlength=80',1)}${inp('country','text','maxlength=80',1)}
+ ${sel('gender',['','Male','Female','Unspecified','Other'],1)}${inp('height_cm','number','min=50 max=260',1)}${inp('weight_kg','number','min=10 max=400',1)}${sel('blood_type',['','A+','A-','B+','B-','AB+','AB-','O+','O-'])}${inp('weapon_id','text','maxlength=80')}${inp('weapon_type','text','maxlength=80')}
+ ${sel('base',['','1st Division (Shibuya)','2nd Division (Shinagawa)','3rd Division (Tachikawa)','4th Division (Yokohama)','Central Command HQ'])}${sel('role_unit',['','Field Assault','Reconnaissance','Tactical Support','Long-Range Sniper','Combat Medical','R&D / Weapons'])}</div>
+ <label>${esc(fl('combat_power'))}: <b id="cpv">${P.combat_power??50}%</b><input name="combat_power" type="range" min="0" max="100" value="${P.combat_power??50}" oninput="cpv.textContent=this.value+'%'"></label><label>${esc(tx('remarks'))}<textarea name="remarks" maxlength="3000" rows="3">${esc(P.remarks)}</textarea></label></div>
+ <div class="c">${OCF.map(([k,l])=>ta(k,l[IX()])).join('')}</div></div>`;
+ w.addEventListener('input',()=>{dirty=true});w.addEventListener('change',()=>{dirty=true});
+ $('#o-cn').onclick=()=>{if(dirty&&!confirm(tx('discard')))return;ocbio()};$('#o-sv').onclick=saveOc}
+async function saveOc(){if(busy)return;const patch={},oc={};
+ for(const e of X.querySelectorAll('[name]')){const n=e.name;let v=e.type==='number'||e.type==='range'?(e.value===''?null:+e.value):(e.value.trim()||null);
+  if(typeof v==='string'&&v.length>3000)return say(tx('tooLong')+n);if(e.type==='number'&&v!=null&&(isNaN(v)||v<+e.min||v>+e.max))return say(tx('badNum')+fl(n));
+  if(n.startsWith('oc.'))oc[n.slice(3)]=v;else patch[n]=v}
+ for(const k of['first_name','last_name','dob','nationality','city','country','gender','height_cm','weight_kg'])if(!patch[k])return say(tx('need')+fl(k));
+ busy=true;const b=$('#o-sv');b.disabled=true;const{data,error}=await sb.rpc('save_my_oc',{patch,oc});busy=false;b&&(b.disabled=false);
+ if(error){if(rpcMissing(error))return say(tx('noSrv'));if(/not_unlocked/.test(error.message)){toast(tx('expired'),true);editing=false;if(await pwDialog()){return}return}return say(error.message)}
+ P=data&&typeof data==='object'?data:{...P,...patch,oc_bio:{...(P.oc_bio||{}),...oc}};dirty=false;toast(tx('saveOk'));ocbio()}
+window.addEventListener('beforeunload',e=>{if(editing&&dirty){e.preventDefault();e.returnValue=''}});
 /* admin */
 async function admin(tab){const w=box();w.innerHTML=`<div class="w"><div class="c"><h2>JAKDF Central Command</h2><div class="row">${['users','theme','settings','logs'].map(t=>`<button class="${t==tab?'p':''}" data-t="${t}">${t}</button>`).join('')}<button id="xx">ปิด</button></div><p id="je" class="e"></p></div><div class="c" id="ab">…</div></div>`;
  w.onclick=e=>{const b=e.target.closest('[data-t]');if(b)admin(b.dataset.t);if(e.target.id==='xx'){X.remove();X=null}};
