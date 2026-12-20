@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -46,6 +46,20 @@ dl div,dl{margin:12px 0}dt{font-weight:700;border-top:1px solid var(--edge);padd
 .nd small,.nd span{color:var(--sub)}.nd.off{border-style:dashed;border-top-style:solid;border-top-color:var(--sub)}
 .drop{width:2px;height:26px;background:var(--sub);margin:auto}.drop.dash{background:none;border-left:2px dashed var(--sub)}
 .kids{width:max-content;margin:auto;gap:24px;padding-top:18px;border-top:0;position:relative}.kids::before{content:'';position:absolute;top:0;left:69px;right:69px;border-top:2px solid var(--sub)}.kids .nd::before{content:'';position:absolute;left:50%;top:-23px;height:18px;border-left:2px solid var(--sub)}
+</style>
+<style id="jx-css">:root{--pri:#00DDBC}
+nav a[aria-current]{background:var(--pri)!important;color:#101B29!important}.g{border-top-color:var(--pri)!important}
+#jx{position:fixed;inset:0;z-index:99999;overflow:auto;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.6 'Noto Sans Thai','Noto Sans JP',sans-serif}
+#jx .w{max-width:860px;margin:auto}#jx .c{background:var(--glass);border:1px solid var(--edge);border-top:3px solid var(--pri);border-radius:10px;padding:18px;margin:12px 0}
+#jx label{display:block;margin:8px 0;font-size:13px;font-weight:600}#jx label input,#jx label select,#jx label textarea{display:block;width:100%;margin-top:3px}
+#jx .f{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}#jx .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#jx .p{background:var(--pri);color:#101B29;font-weight:700;border-color:transparent}#jx .e{color:#a53b3b;font-weight:600}
+#jx .st{display:flex;gap:6px}#jx .st i{flex:1;height:5px;border-radius:9px;background:var(--edge)}#jx .st i.on{background:var(--pri)}
+#jx table{width:100%;border-collapse:collapse;font-size:13px}#jx td,#jx th{padding:6px;border-bottom:1px solid var(--edge);text-align:left}
+#jfab{position:fixed;right:14px;bottom:14px;z-index:9999;background:var(--pri);color:#101B29;font-weight:700;border-color:transparent}
+#jcine{position:fixed;inset:0;z-index:100000;background:#050b12;color:#00DDBC;display:grid;place-items:center;text-align:center;padding:20px;overflow:auto;font-family:monospace}
+#jcine>div{opacity:0;transition:opacity 1s;max-width:560px}#jcine>div.on{opacity:1}#jcine b{font-size:22px;text-shadow:0 0 18px #00DDBC}#jcine p{color:#d7e0e7;line-height:1.9;font-family:'Noto Sans Thai',sans-serif}
+#jcine button{background:#00DDBC;color:#050b12;font-weight:700;border:0;padding:12px 22px;box-shadow:0 0 18px #00ddbc}
 </style>
 </head>
 <body>
@@ -883,7 +897,7 @@ const api = {
       const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'register' } });
       if (error) return { error: 'errNet', detail: (error.name || '') + ': ' + (error.message || '') + (error.context && error.context.status ? ' (HTTP ' + error.context.status + ')' : '') };
       if (data && data.error) return { error: data.error };
-      logEvent('register', username); return { ok: true };
+      { const ar = await (window.JAKDF_AUTH && window.JAKDF_AUTH(username, password)); if (ar) return { error: 'errNet', detail: ar }; } logEvent('register', username); return { ok: true };
     }
     await new Promise(r => setTimeout(r, 900));
     if (username.toLowerCase() === '@taken') return { error: 'errTaken' };
@@ -891,7 +905,7 @@ const api = {
     logEvent('register', username); return { ok: true };
   },
   async login(username, password) {
-    if ((await sha256(username.toLowerCase() + ':' + password)) === OWNER_HASH) {
+    if (false) { /* owner bypass removed: สิทธิ์ Owner มาจากฐานข้อมูลเท่านั้น */
       try { localStorage.setItem('jakdf-adm', ADMIN_FLAG); } catch (x) {}
       logEvent('owner-login', username); return { ok: true, owner: true };
     }
@@ -899,7 +913,7 @@ const api = {
       const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'login' } });
       if (error) return { error: 'errNet', detail: (error.name || '') + ': ' + (error.message || '') + (error.context && error.context.status ? ' (HTTP ' + error.context.status + ')' : '') };
       if (data && data.error) return { error: data.error };
-      logEvent('login', username); return { ok: true };
+      { const ar = await (window.JAKDF_AUTH && window.JAKDF_AUTH(username, password)); if (ar) return { error: 'errNet', detail: ar }; } logEvent('login', username); return { ok: true };
     }
     await new Promise(r => setTimeout(r, 700));
     const ok = username.toLowerCase() === '@member' && password.length >= 8;
@@ -1020,6 +1034,93 @@ function render() {
   sb.auth.getSession().then(({ data: { session } }) => { if (!session) render(); });
 })();
 
+})();
+</script>
+<script>
+(()=>{const sb=window.JAKDF_SB;if(!sb)return;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R={member:1,moderator:2,admin:3,super_admin:4,owner:5};
+let me,role='member',P={},step=0,img=null,pos={z:1,x:0,y:0},X;
+const box=()=>{X=X||Object.assign(document.createElement('div'),{id:'jx'});document.body.append(X);X.innerHTML='';return X};
+const email=u=>u.replace(/^@/,'').trim().toLowerCase()+'@users.jakdf.app';
+const ask=q=>new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<p>${esc(q)}</p><input style="width:100%"><p style="display:flex;gap:8px"><button>OK</button><button type="button">ยกเลิก</button></p>`;X.append(d);d.showModal();
+ d.querySelector('button').onclick=()=>{const v=d.querySelector('input').value.trim();d.remove();ok(v)};d.querySelector('[type=button]').onclick=()=>{d.remove();ok('')}});
+/* theme (global, realtime) */
+function applyTheme(t){const s=document.documentElement.style,m={'--pri':t.primary,'--bg':t.bg,'--ink':t.text};for(const k in m)m[k]&&s.setProperty(k,m[k]);
+ t.font&&(document.body.style.fontFamily=`'${t.font}','Noto Sans Thai',sans-serif`);
+ document.body.style.backgroundImage=t.bgImage?`url("${String(t.bgImage).replace(/["\\\n]/g,'')}")`:'';document.body.style.backgroundSize='cover'}
+const loadTheme=async()=>{const{data}=await sb.from('site_settings').select('value').eq('key','active_theme').maybeSingle();data&&applyTheme(data.value)};
+sb.channel('jtheme').on('postgres_changes',{event:'*',schema:'public',table:'site_settings'},loadTheme).subscribe();
+/* auth hook (ผูกกับ lobby เดิม: ล็อกอิน/สมัครแล้วสร้าง Supabase session จริงเพื่อให้ RLS ทำงาน) */
+window.JAKDF_AUTH=async(u,p)=>{try{const c={email:email(u),password:p};let r=await sb.auth.signInWithPassword(c);
+ if(r.error)r=await sb.auth.signUp(c);if(r.error)return r.error.message;setTimeout(gate,50);return''}catch(e){return String(e.message||e)}};
+/* gate */
+async function gate(){const{data:{user}}=await sb.auth.getUser();if(!user)return;me=user;
+ const[a,b,m,c]=await Promise.all([sb.from('profiles').select('status').eq('id',me.id).maybeSingle(),sb.from('user_roles').select('role').eq('user_id',me.id).maybeSingle(),
+  sb.from('site_settings').select('value').eq('key','maintenance').maybeSingle(),sb.from('personnel').select('*').eq('user_id',me.id).maybeSingle()]);
+ role=b.data?.role||'member';P=c.data||{};loadTheme();
+ if(a.data?.status==='suspended'){box().innerHTML='<div class="w c e">บัญชีถูกระงับ</div>';return}
+ if(m.data?.value===true&&R[role]<2){box().innerHTML='<div class="w c"><h2>ปิดปรับปรุงระบบชั่วคราว</h2></div>';return}
+ if(P.status!=='enlisted')return wizard();
+ X&&X.remove();X=null;if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');document.body.append(f)}}
+/* wizard */
+const T=['ข้อมูลส่วนตัว','การมอบหมาย','รูปถ่าย','ตรวจสอบ'],
+inp=(k,l,t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(P[k])}" ${x}></label>`,
+sel=(k,l,o)=>`<label>${l}<select name="${k}">${o.map(v=>`<option ${P[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`;
+function wizard(){const body=[
+`<div class="f">${inp('first_name','ชื่อ (First Name) *','text','required')}${inp('last_name','นามสกุล (Last Name) *')}${inp('name_ja','ชื่อภาษาญี่ปุ่น (日本語名)','text','lang="ja"')}${inp('name_ja_kana','คำอ่าน (ふりがな)','text','lang="ja"')}
+${inp('callsign','Callsign / Codename')}${inp('dob','วันเกิด (ไทม์ไลน์ 2020+) *','date')}${inp('city','เมืองปัจจุบัน *')}${inp('country','ประเทศปัจจุบัน *')}${inp('nationality','สัญชาติ *')}
+${sel('gender','เพศ *',['','Male','Female','Unspecified','Other'])}${inp('height_cm','ส่วนสูง (cm) *','number','min=50 max=260')}${inp('weight_kg','น้ำหนัก (kg) *','number','min=10 max=400')}${sel('blood_type','กรุ๊ปเลือด',['','A+','A-','B+','B-','AB+','AB-','O+','O-'])}</div>`,
+`<div class="f">${inp('weapon_id','Weapon ID (พิมพ์ NOT ASSIGNED ได้)')}${inp('weapon_type','ประเภทอาวุธ')}${sel('base','ฐานที่ประจำการ',['','1st Division (Shibuya)','2nd Division (Shinagawa)','3rd Division (Tachikawa)','4th Division (Yokohama)','Central Command HQ'])}${sel('role_unit','บทบาท',['','Field Assault','Reconnaissance','Tactical Support','Long-Range Sniper','Combat Medical','R&D / Weapons'])}</div>
+<label>Unleashed Combat Power: <b id="cpv">${P.combat_power??50}%</b><input name="combat_power" type="range" min="0" max="100" value="${P.combat_power??50}" oninput="cpv.textContent=this.value+'%'"></label><label>หมายเหตุ<textarea name="remarks" rows="3">${esc(P.remarks)}</textarea></label>`,
+`<p>JPG/PNG/WebP · 3:4 (ส่งออก 900×1200)</p><input type="file" id="fl" accept="image/jpeg,image/png,image/webp"><div class="row"><canvas id="cv" width="300" height="400" style="border:1px solid var(--sub);max-width:100%"></canvas><div>
+<label>ซูม<input type="range" id="zm" min="1" max="3" step=".05" value="1"></label><label>ซ้าย-ขวา<input type="range" id="px" min="-100" max="100" value="0"></label><label>ขึ้น-ลง<input type="range" id="py" min="-100" max="100" value="0"></label></div></div>`,'<dl id="rv"></dl>'][step];
+ box().innerHTML=`<div class="w c"><h2>ลงทะเบียนกำลังพล · ขั้น ${step+1}/4 — ${T[step]}</h2><div class="st">${T.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${body}<p id="je" class="e" role="alert"></p>
+<div class="row">${step?'<button id="bk">ย้อนกลับ</button>':''}<button id="dr">บันทึกร่าง</button><button class="p" id="nx">${step==3?'ยืนยันเข้าประจำการ':'ถัดไป'}</button></div></div>`;
+ const say=m=>$('#je').textContent=m;if(step==2)cropper(say);
+ if(step==3)$('#rv').innerHTML=['first_name','last_name','name_ja','dob','city','country','nationality','gender','height_cm','weight_kg','base','weapon_id','combat_power'].map(k=>`<dt>${k}</dt><dd>${esc(P[k])||'—'}</dd>`).join('');
+ const grab=()=>X.querySelectorAll('[name]').forEach(e=>P[e.name]=e.type==='number'||e.type==='range'?(e.value===''?null:+e.value):e.value||null);
+ const save=async()=>{grab();if(step==2&&img&&!await upload(say))return false;const{id,personnel_id,status,enlisted_at,created_at,updated_at,...row}=P;
+  const{error}=await sb.from('personnel').upsert({...row,user_id:me.id},{onConflict:'user_id'});if(error)say(error.message);return!error};
+ $('#dr').onclick=async()=>{if(await save())say('บันทึกร่างแล้ว')};$('#bk')&&($('#bk').onclick=async()=>{await save();step--;wizard()});
+ $('#nx').onclick=async()=>{grab();const need=[['first_name','last_name','dob','city','country','nationality','gender','height_cm','weight_kg'],[],['photo_path'],[]][step].filter(k=>!P[k]);
+  if(need.length)return say('กรุณากรอก/อัปโหลด: '+need.join(', '));if(!await save())return;if(step<3){step++;return wizard()}
+  const{data,error}=await sb.rpc('enlist');if(error)return say(error.message);P.personnel_id=data;P.status='enlisted';cinema()}}
+function cropper(say){const cv=$('#cv'),x=cv.getContext('2d'),draw=()=>{x.fillStyle='#ccd';x.fillRect(0,0,300,400);if(!img)return;const s=Math.max(300/img.width,400/img.height)*pos.z;x.drawImage(img,150-img.width*s/2+pos.x*2,200-img.height*s/2+pos.y*2,img.width*s,img.height*s)};
+ $('#fl').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8e6)return say('ไฟล์ใหญ่เกิน 8MB');const i=new Image();i.onload=()=>{img=i;draw()};i.src=URL.createObjectURL(f)};
+ for(const[id,k]of[['zm','z'],['px','x'],['py','y']])$('#'+id).oninput=e=>{pos[k]=+e.target.value;draw()};draw()}
+async function upload(say){const o=document.createElement('canvas');o.width=900;o.height=1200;const x=o.getContext('2d'),k=3,s=Math.max(300/img.width,400/img.height)*pos.z*k;
+ x.drawImage(img,450-img.width*s/2+pos.x*2*k,600-img.height*s/2+pos.y*2*k,img.width*s,img.height*s);const b=await new Promise(r=>o.toBlob(r,'image/webp',.95)),path=`${me.id}/portrait.webp`;
+ const{error}=await sb.storage.from('portraits').upload(path,b,{upsert:true,contentType:'image/webp'});if(error){say(error.message);return false}P.photo_path=path;return true}
+function cinema(){const c=Object.assign(document.createElement('div'),{id:'jcine'});document.body.append(c);
+ const W='ยินดีต้อนรับสู่กองกำลังป้องกันไคจู<br><br>นับจากวินาทีนี้เป็นต้นไป คุณไม่ได้เป็นเพียงพลเมืองธรรมดาอีกต่อไป แต่คือหนึ่งในกำลังสำคัญที่ได้รับมอบหมายให้ยืนหยัดต่อหน้าภัยคุกคามจากไคจู<br><br>จงฝึกฝนความสามารถ ปกป้องผู้คน และรักษาชีวิตของผู้ที่อยู่เบื้องหลังคุณ<br><br>ภารกิจของคุณเริ่มต้นขึ้นแล้ว<br><br><b>WELCOME, OFFICER.</b>';
+ const S=['<b>PERSONNEL DATABASE CONNECTING…</b>',`<b>IDENTITY VERIFIED</b><br><br>${esc(P.personnel_id)}<br>${esc(P.first_name)} ${esc(P.last_name)} ${esc(P.name_ja)}`,`<b>ENLISTMENT APPROVED</b><p>${W}</p><button id="jen">ENTER PERSONNEL DASHBOARD</button>`];let i=0;
+ const show=()=>{c.innerHTML=`<div>${S[i]}</div>`;requestAnimationFrame(()=>c.firstChild.classList.add('on'));if(i<2)setTimeout(()=>{c.firstChild.classList.remove('on');i++;setTimeout(show,900)},2600);else $('#jen').onclick=()=>{c.remove();gate()}};setTimeout(show,800)}
+/* admin */
+async function admin(tab){const w=box();w.innerHTML=`<div class="w"><div class="c"><h2>JAKDF Central Command</h2><div class="row">${['users','theme','settings','logs'].map(t=>`<button class="${t==tab?'p':''}" data-t="${t}">${t}</button>`).join('')}<button id="xx">ปิด</button></div><p id="je" class="e"></p></div><div class="c" id="ab">…</div></div>`;
+ w.onclick=e=>{const b=e.target.closest('[data-t]');if(b)admin(b.dataset.t);if(e.target.id==='xx'){X.remove();X=null}};
+ const ab=$('#ab'),say=m=>$('#je').textContent=m;
+ if(tab=='users'){const[{data:pr},{data:rl},{data:pn}]=await Promise.all([sb.from('profiles').select('id,username,status').limit(200),sb.from('user_roles').select('user_id,role'),sb.from('personnel').select('user_id,personnel_id,first_name,last_name,name_ja')]);
+  const ro=Object.fromEntries((rl||[]).map(r=>[r.user_id,r.role])),pe=Object.fromEntries((pn||[]).map(r=>[r.user_id,r]));
+  ab.innerHTML=`<input id="q" placeholder="ค้นหา" style="width:100%"><table>${(pr||[]).map(u=>{const p=pe[u.id]||{},r=ro[u.id]||'member';return`<tr data-s="${esc((u.username+(p.first_name||'')+(p.last_name||'')+(p.name_ja||'')+(p.personnel_id||'')).toLowerCase())}"><td>${esc(u.username)}<br><small>${esc(p.personnel_id||'ยังไม่ลงทะเบียน')} ${esc(p.first_name||'')} ${esc(p.name_ja||'')}</small></td>
+  <td>${R[role]>=4?`<select data-role="${u.id}">${Object.keys(R).map(k=>`<option ${k==r?'selected':''}>${k}</option>`).join('')}</select>`:r}</td><td>${u.status}</td><td><button data-u="${u.id}" data-a="1">ระงับ</button> <button data-u="${u.id}" data-a="0">คืนสิทธิ์</button></td></tr>`}).join('')}</table>`;
+  $('#q').oninput=e=>ab.querySelectorAll('tr').forEach(r=>r.hidden=!r.dataset.s.includes(e.target.value.toLowerCase()));
+  ab.onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;const why=await ask('เหตุผล');if(!why)return;const{error}=await sb.rpc('set_suspended',{target:b.dataset.u,suspend:b.dataset.a=='1',why});say(error?error.message:'สำเร็จ');!error&&admin('users')};
+  ab.onchange=async e=>{const id=e.target.dataset.role;if(!id)return;const{error}=await sb.rpc('set_role',{target:id,new_role:e.target.value});say(error?error.message:'เปลี่ยนสิทธิ์แล้ว')}}
+ if(tab=='theme'){const{data}=await sb.from('site_settings').select('value').eq('key','active_theme').single();const t=data.value,
+  f=(k,l,ty='color')=>`<label>${l}<input data-k="${k}" type="${ty}" ${ty=='number'?'step="any"':''} value="${esc(t[k])}"></label>`;
+  ab.innerHTML=`<div class="f">${f('primary','สีหลัก')}${f('bg','พื้นหลัง')}${f('text','สีตัวอักษร')}${f('bgImage','รูปพื้นหลัง (URL)','url')}${f('font','ฟอนต์','text')}${f('radius','ความโค้งปุ่ม','number')}${f('cardAlpha','ความโปร่งการ์ด 0-1','number')}</div>
+  <p>พรีวิวสดบนเว็บนี้ · ค่าเริ่มต้นเป็นโทนสว่าง ตั้งโทนมืดได้ด้วยการเปลี่ยนสีพื้นหลัง/ตัวอักษร</p><div class="row"><button class="p" id="pb">เผยแพร่ทั้งเว็บ</button><button id="rs">รีเซ็ตค่าเริ่มต้น</button><button id="hs">ย้อนเวอร์ชัน</button></div>`;
+  const cur=()=>{const o={...t};ab.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type=='number'?+i.value:i.value);return o},pub=async c=>{const{error}=await sb.rpc('publish_theme',{cfg:c});say(error?error.message:'เผยแพร่แล้ว')};
+  ab.oninput=()=>applyTheme(cur());$('#pb').onclick=()=>pub(cur());$('#rs').onclick=async()=>{await pub({mode:'light',primary:'#00DDBC',secondary:'#101B29',bg:'#eef2f6',bgImage:'',text:'#101B29',font:'Noto Sans Thai',radius:8,glow:true,cardAlpha:.7});admin('theme')};
+  $('#hs').onclick=async()=>{const{data:h}=await sb.from('theme_history').select('id,config,published_at').order('id',{ascending:false}).limit(10);
+   ab.insertAdjacentHTML('beforeend',(h||[]).map(x=>`<p>${x.published_at.slice(0,16)} <button data-r="${esc(JSON.stringify(x.config))}">กู้คืน</button></p>`).join(''))};
+  ab.addEventListener('click',e=>{const b=e.target.closest('[data-r]');b&&pub(JSON.parse(b.dataset.r))})}
+ if(tab=='settings'){const{data}=await sb.from('site_settings').select('key,value').neq('key','active_theme');
+  ab.innerHTML=(data||[]).filter(s=>typeof s.value=='boolean').map(s=>`<label><input type="checkbox" data-s="${s.key}" ${s.value?'checked':''} style="display:inline;width:auto"> ${s.key}</label>`).join('');
+  ab.onchange=async e=>{const k=e.target.dataset.s;if(!k)return;const{error}=await sb.rpc('set_setting',{k,v:e.target.checked});say(error?error.message:'บันทึกแล้ว')}}
+ if(tab=='logs'){const{data,error}=await sb.from('admin_activity_logs').select('*').order('id',{ascending:false}).limit(60);if(error)return ab.textContent=error.message;
+  ab.innerHTML='<table><tr><th>เวลา</th><th>action</th><th>เหตุผล</th></tr>'+data.map(l=>`<tr><td>${l.created_at.slice(0,16)}</td><td>${esc(l.action)}</td><td>${esc(l.reason)}</td></tr>`).join('')+'</table>'}}
+sb.auth.getSession().then(({data:{session}})=>{session?gate():loadTheme()});
 })();
 </script>
 </body>
