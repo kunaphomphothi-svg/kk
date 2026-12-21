@@ -60,6 +60,27 @@ nav a[aria-current]{background:var(--pri)!important;color:#101B29!important}.g{b
 #jcine{position:fixed;inset:0;z-index:100000;background:#050b12;color:#00DDBC;display:grid;place-items:center;text-align:center;padding:20px;overflow:auto;font-family:monospace}
 #jcine>div{opacity:0;transition:opacity 1s;max-width:560px}#jcine>div.on{opacity:1}#jcine b{font-size:22px;text-shadow:0 0 18px #00DDBC}#jcine p{color:#d7e0e7;line-height:1.9;font-family:'Noto Sans Thai',sans-serif}
 #jcine button{background:#00DDBC;color:#050b12;font-weight:700;border:0;padding:12px 22px;box-shadow:0 0 18px #00ddbc}
+/* --- JX: dock, forms, dialogs, grid layout (ใช้ตัวแปรธีมเดิม --pri #00DDBC / --bg / --edge) --- */
+#jfab{position:static!important;right:auto!important;bottom:auto!important}
+#jxdock{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 24px);pointer-events:none}
+#jxdock>*{pointer-events:auto}
+#jxbar,#jxtoast{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--glass);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;font-size:12px;backdrop-filter:blur(10px)}
+#jxtoast{background:var(--bg);border-color:var(--pri)}#jxtoast[hidden]{display:none}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+#lk{margin-bottom:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+dialog{max-width:min(560px,94vw)}
+.jxform{display:grid;gap:10px;min-width:min(420px,80vw)}.jxform label{display:grid;gap:4px;font-size:13px;font-weight:600}.jxform input,.jxform select,.jxform textarea{width:100%}
+.jxfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.jxfg .wide{grid-column:1/-1}
+.jxactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jxp{background:var(--pri)!important;color:#101B29!important;font-weight:700;border-color:transparent!important}
+.jxerr{color:var(--red);min-height:1.2em;margin:0}.jxdanger{color:var(--red)}
+.jxtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.jxtools>*{width:100%;min-width:0}
+.jxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.jxcard{border:1px solid var(--edge);border-top:3px solid var(--pri);border-radius:10px;padding:12px;background:var(--glass);min-width:0}
+.jxtext{white-space:pre-wrap;overflow-wrap:anywhere}.jximg img{max-height:160px;width:auto}
+[data-form]{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}[data-form]>*{width:100%;min-width:0}[data-form]>button[data-add]{grid-column:1/-1;justify-self:start;width:auto}
+body:not(.adm) #pic2,body:not(.adm) [data-qpx],body:not(.adm) [data-qpc],body:not(.adm) [data-qlnew],body:not(.adm) #nl,body:not(.adm) [data-ln],body:not(.adm) [data-qld]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -91,9 +112,10 @@ const node=(id,r)=>{const c=base.concat(my.chars).find(x=>x.id===id);return c?`<
 function tree(){return ''}
 let my={chars:[],rel:[],time:[],files:[],pics:[]};
 try{Object.assign(my,JSON.parse(localStorage.getItem('jakdf'))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem('jakdf',JSON.stringify(my))}catch(e){alertBox(w('saveErr'))}window.TR&&TR.sched()};
+const save=()=>{try{localStorage.setItem('jakdf',JSON.stringify(my))}catch(e){alertBox(w('saveErr'))}window.TR&&TR.sched();window.JX&&JX.dirty()};
 function alertBox(h){const d=$('#dlg');d.innerHTML=h+'<p><button onclick="this.closest(\'dialog\').close()">OK</button></p>';d.showModal()}
-const chars=()=>base.concat(my.chars),by=id=>chars().find(c=>c.id===id),parRel=a=>{const P=my.par||{},ids=Object.keys(P);if(!ids.length)return a;return a.filter(r=>!(r[2]==='parent'&&P[r[1]])).concat(ids.flatMap(k=>['mother','father'].map(s=>P[k][s]).filter(x=>x&&by(x)&&by(k)).map(x=>[x,k,'parent'])))},rels=()=>parRel(baseRel.concat(my.rel));
+let treeCtx=null;const TREE_KEYS=['n','g','sex','dead','oc'];
+const chars=()=>{const a=base.concat(my.chars);if(!treeCtx)return a;return a.map(c=>{const z=treeCtx.c[c.id];if(!z)return c;const o={...c};TREE_KEYS.forEach(k=>{o[k]=z[k]??undefined});return o})},by=id=>chars().find(c=>c.id===id),parRel=a=>{const P=my.par||{},ids=Object.keys(P);if(!ids.length)return a;return a.filter(r=>!(r[2]==='parent'&&P[r[1]])).concat(ids.flatMap(k=>['mother','father'].map(s=>P[k][s]).filter(x=>x&&by(x)&&by(k)).map(x=>[x,k,'parent'])))},rels=()=>treeCtx?treeCtx.r:parRel(baseRel.concat(my.rel));
 const nm=c=>esc(t(c.n));
 const badge=c=>`<span class="tag ${c.oc?'red':''}">${w(c.oc?'oc':'canon')}</span> <span class="tag">${w(c.dead?'dead':'alive')}</span>`;
 const card=c=>`<a class="g" style="text-decoration:none" href="#profile-${c.id}">${c.img?`<div class="av ph"><img src="${esc(c.img)}" alt="${esc(c.n[0])}" loading="lazy"></div>`:`<div class="av">${esc(Array.from(c.n[2])[0])}</div>`}<h3>${nm(c)}</h3><div>${esc(c.n[2])} / ${esc(c.n[0])}</div><p>${esc(t(c.rank))||w('na')}</p>${badge(c)}</a>`;
@@ -120,12 +142,12 @@ const move=()=>{$('#gg')?.setAttribute('transform',`translate(${view.x} ${view.y
 
 const pages={
 home:()=>{const C0=((my.edit||{})._cfg||{}),k=(C0.feat&&by(C0.feat))||chars()[0],p=my.pics[0],N={personnel:chars().length,family:chars().filter(c=>c.g!==undefined&&rels().some(r=>['parent','sib','marry','adopt','guard'].includes(r[2])&&(r[0]===c.id||r[1]===c.id))).length,relations:rels().length,gallery:my.pics.length,timeline:baseTime.length+my.time.length,files:baseFiles.length+my.files.length},im=C0.hero||(p&&p.src),ph=k?esc(Array.from(k.n[2]||k.n[0]||'?')[0]):'✦',pic=`<div class="pic">${im?`<img src="${esc(im)}" alt="">`:ph}</div>`;const hero=k?`<section class="hero">${pic}<div style="flex:1;min-width:220px;position:relative;z-index:1"><div>JAKDF · ${w(k.oc?'oc':'canon')}</div><h1>${nm(k)}</h1><div>${esc(k.n[2])}</div><p>${t(k.rank)||''}</p><a class="btn" href="#profile-${k.id}">${w('openL')}</a></div></section>`:`<section class="hero">${pic}<div style="flex:1;min-width:220px;position:relative;z-index:1"><div>JAKDF</div><h1>${['Personnel Archive','คลังข้อมูลบุคลากร','隊員アーカイブ'][L]}</h1><p>${['The archive is empty. Sign in as admin, then add your first character from the Personnel page.','คลังยังว่างอยู่ เข้าโหมดแอดมิน แล้วเพิ่มตัวละครคนแรกได้ที่หน้าบุคลากร','アーカイブは空です。管理者でログインし、隊員ページから最初のキャラを追加してください。'][L]}</p><a class="btn" href="#personnel">${w('personnel')}</a></div></section>`;return hero+(k&&t(k.pers)?`<div class="g">${t(k.pers)}</div>`:'')+`<div class="grid">${Object.keys(N).map(x=>`<a class="g" href="#${x}" style="text-decoration:none"><div class="num">${N[x]}</div>${w(x)}</a>`).join('')}</div>`},
-personnel:()=>`<div class="row"><input id="q" placeholder="${w('search')}" value="${esc(q)}"><select id="ft"><option value="">${w('all')}</option><option value="1">${w('oc')}</option><option value="0">${w('canon')}</option></select><select id="so"><option value="name">${w('name')}</option><option value="rank">${w('rank')}</option></select></div><div class="grid" id="list" style="margin-top:12px">${list()}</div>`,
+personnel:()=>`<div class="jxtools"><input id="q" placeholder="${w('search')}" value="${esc(q)}"><select id="ft"><option value="">${w('all')}</option><option value="1">${w('oc')}</option><option value="0">${w('canon')}</option></select><select id="so"><option value="name">${w('name')}</option><option value="rank">${w('rank')}</option></select></div><div class="grid" id="list" style="margin-top:12px">${list()}</div>`,
 family:()=>tree(),relations:()=>window.relView?relView():graph(false),
-gallery:()=>{const C=['Illustrations','Reference Sheets','Outfits','Expressions','Comics','Fanart','AU'];return`<div class="row"><input id="q" placeholder="${w('search')}" value="${esc(q)}"><select id="cat"><option value="">${w('all')}</option>${C.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="grid" id="list" style="margin-top:12px">${pics()}</div>`},
+gallery:()=>{const C=['Illustrations','Reference Sheets','Outfits','Expressions','Comics','Fanart','AU'];return`<div class="jxtools"><input id="q" placeholder="${w('search')}" value="${esc(q)}"><select id="cat"><option value="">${w('all')}</option>${C.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="grid" id="list" style="margin-top:12px">${pics()}</div>`},
 timeline:()=>baseTime.concat(my.time).map((e,i)=>`<div class="g"><span class="tag">${esc(e[0])}</span> <span class="tag">${esc(t(e[2]))}</span><p>${esc(t(e[1]))}</p>${i>=baseTime.length?del('time',i-baseTime.length):''}</div>`).join(''),
 files:()=>baseFiles.concat(my.files).map((f,i)=>`<div class="g"><span class="tag red">${esc(f[0])}</span><h3>${esc(t(f[1]))}</h3><p id="f${i}">██████ REDACTED ██████</p><button data-file="${i}">${w('openL')}</button> ${i>=baseFiles.length?del('files',i-baseFiles.length):''}</div>`).join(''),
-admin:()=>{const opt=chars().map(c=>`<option value="${c.id}">${nm(c)}</option>`).join(''),f=(k,title,body)=>`<div class="g"><h3>${title}</h3><div class="row" data-form="${k}">${body}<button data-add="${k}">${w('add')}</button></div></div>`;
+adminRoot:()=>{const opt=chars().map(c=>`<option value="${c.id}">${nm(c)}</option>`).join(''),f=(k,title,body)=>`<div class="g"><h3>${title}</h3><div class="row" data-form="${k}">${body}<button data-add="${k}">${w('add')}</button></div></div>`;
 return`<p>${w('note')}</p>`+f('chars',w('personnel')+' / '+w('fam'),`<input name="en" placeholder="EN"><input name="th" placeholder="ไทย"><input name="ja" placeholder="日本語"><input name="rank" placeholder="${w('rank')}"><input name="bio" placeholder="${w('bio')}"><select name="oc"><option value="1">${w('oc')}</option><option value="">${w('canon')}</option></select><select name="g"><option value="-1">Grandparent</option><option value="0">Parent</option><option value="1" selected>Same generation</option><option value="2">Child</option></select><select name="sex"><option value="f">${w('female')}</option><option value="m">${w('male')}</option><option value="">—</option></select><select name="dead"><option value="">${w('alive')}</option><option value="1">${w('dead')}</option></select>`)
 +f('rel',w('relations'),`<select name="a">${opt}</select><select name="k">${['parent','sib','marry','adopt','guard','friend','work','senior','mentor','love','rival','enemy','close'].map(k=>`<option value="${k}">${w(k)}</option>`).join('')}</select><select name="b">${opt}</select><select name="au"><option value="">${w('main')}</option><option value="au">AU</option></select>`)
 +f('time',w('timeline'),`<input name="age" placeholder="${w('age')}"><input name="text" placeholder="${w('desc')}">`)
@@ -133,19 +155,24 @@ return`<p>${w('note')}</p>`+f('chars',w('personnel')+' / '+w('fam'),`<input name
 +f('pics',w('gallery'),`<input type="file" name="img" accept="image/*"><select name="c">${['Illustrations','Reference Sheets','Outfits','Expressions','Comics','Fanart','AU'].map(c=>`<option>${c}</option>`).join('')}</select><input name="credit" placeholder="${w('credit')}"><input name="text" placeholder="${w('desc')}">`)
 +`<div class="g">${my.chars.map((c,i)=>`<p>${nm(c)} ${del('chars',i)}</p>`).join('')}${my.rel.map((r,i)=>`<p>${nm(by(r[0]))} · ${w(r[2])} · ${nm(by(r[1]))} ${del('rel',i)}</p>`).join('')}<button data-export>${w('exp')}</button><textarea id="out" rows="4" style="width:100%" hidden></textarea></div>`}
 };
+const AFTER=[],ADMIN_STAGES=[];
+const afterRender=(name,fn)=>{const i=AFTER.findIndex(x=>x[0]===name);i<0?AFTER.push([name,fn]):AFTER[i]=[name,fn]};
+const adminStage=(name,fn)=>{const i=ADMIN_STAGES.findIndex(x=>x[0]===name);i<0?ADMIN_STAGES.push([name,fn]):ADMIN_STAGES[i]=[name,fn]};
+pages.admin=()=>{if(!(window.JX&&JX.isAdm()))return window.JX?JX.adminDenied():'<div class="g"><p>…</p></div>';return ADMIN_STAGES.reduce((h,[,f])=>f(h),pages.adminRoot())};
+function render(){renderCore();for(const[n,f]of AFTER){try{f()}catch(e){console.error('after-render '+n,e)}}}
 function list(){return chars().filter(c=>(ft===''||!!c.oc===(ft==='1'))&&(c.n.join(' ')+t(c.rank)).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>String(so==='name'?t(a.n):t(a.rank)).localeCompare(String(so==='name'?t(b.n):t(b.rank)))).map(card).join('')}
 function pics(){return my.pics.map((p,i)=>[p,i]).filter(([p])=>(!cat||p.c===cat)&&(p.text+p.credit).toLowerCase().includes(q.toLowerCase())).map(([p,i])=>`<div class="g"><img src="${esc(p.src)}" alt="${esc(p.text)}"><div>${esc(p.text)}</div><div>${w('credit')}: ${esc(p.credit)||w('na')}</div><span class="tag">${esc(p.c)}</span> ${del('pics',i)}</div>`).join('')||`<p>${w('empty')}</p>`}
 function profile(c){const rows=['rank','age','birth','height','look','pers','bio','abil','likes','trivia'].map(k=>`<dt>${w(k)}</dt><dd>${esc(t(c[k]))||w('na')}</dd>`).join('');
  const fam=rels().filter(r=>r[0]===c.id||r[1]===c.id).map(r=>{const o=by(r[0]===c.id?r[1]:r[0]);return`<li><a href="#profile-${o.id}">${nm(o)}</a> (${w(r[2])})</li>`}).join('');
  return`<div class="g"><h1>${nm(c)}</h1><p>${c.n.map(esc).join(' / ')}<br>ID: JAKDF-${esc(c.id.toUpperCase())}</p>${badge(c)}<dl>${rows}<dt>${w('fam')} / ${w('relations')}</dt><dd><ul>${fam}</ul></dd></dl><a href="#gallery">${w('gallery')}</a></div>`}
-function render(){const h=location.hash.slice(1)||'home';
+function renderCore(){const h=location.hash.slice(1)||'home';
  $('#nav').innerHTML=['home','personnel','family','relations','gallery','timeline','files','owner','admin'].map(p=>`<a href="#${p}" ${p===h?'aria-current="page"':''}>${w(p)}</a>`).join('');
  const c=h.startsWith('profile-')&&by(h.slice(8));
  $('#app').innerHTML=c?profile(c):(W[h]&&h!=='home'?`<h1 class="pt">${w(h)}</h1>`:'')+(pages[h]||pages.home)();
  for(const[i,v]of[['ft',ft],['so',so],['cat',cat]])if($('#'+i))$('#'+i).value=v;
  move();drag()}
 function drag(){const s=$('#sv');if(!s)return;let p;s.onpointerdown=e=>p=[e.clientX,e.clientY];s.onpointerup=s.onpointerleave=()=>p=null;s.onpointermove=e=>{if(!p)return;const r=540/s.clientWidth;view.x+=(e.clientX-p[0])*r;view.y+=(e.clientY-p[1])*r;p=[e.clientX,e.clientY];move()}}
-function add(k){const v={};document.querySelectorAll(`[data-form=${k}] [name]`).forEach(e=>v[e.name]=e.type==='file'?e.files[0]:e.value.trim());
+function add(k){if(window.JX&&!JX.canAdd(k))return;const v={};document.querySelectorAll(`[data-form=${k}] [name]`).forEach(e=>v[e.name]=e.type==='file'?e.files[0]:e.value.trim());
  const tri=s=>[s,s,s];
  if(k==='chars'){const n=v.en||v.th||v.ja;if(!n)return;my.chars.push({id:'c'+Date.now(),n:[v.en||n,v.th||n,v.ja||n],rank:v.rank,bio:v.bio,oc:+v.oc,g:+v.g,dead:+v.dead,sex:v.sex||''})}
  if(k==='rel'){if(v.a===v.b)return;my.rel.push([v.a,v.b,v.k,v.au])}
@@ -162,7 +189,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,img');if(
  else if('au'in d){au=!au;render()}
  else if(d.file!==undefined){const i=+d.file,f=baseFiles.concat(my.files)[i];if(b.dataset.ok)$('#f'+i).textContent=t(f[2]);else{b.dataset.ok=1;$('#f'+i).textContent=w('spoil')}}
  else if(d.add)add(d.add);
- else if(d.del){const[k,i]=d.del.split(':');const[x]=my[k].splice(+i,1);if(k==='chars')my.rel=my.rel.filter(r=>r[0]!==x.id&&r[1]!==x.id);save();render()}
+ else if(d.del){const[k,i]=d.del.split(':');if(window.JX&&!JX.canDelete(k,+i))return;const[x]=my[k].splice(+i,1);if(k==='chars')my.rel=my.rel.filter(r=>r[0]!==x.id&&r[1]!==x.id);save();render()}
  else if('export'in d){const o=$('#out');o.hidden=false;o.value=JSON.stringify(my);o.select()}});
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='q')q=e.target.value;else if(i==='ft')ft=e.target.value;else if(i==='so')so=e.target.value;else if(i==='cat')cat=e.target.value;else if(i==='lang'){L=+e.target.value;document.documentElement.lang=['en','th','ja'][L];render();return}else return;
  $('#list').innerHTML=location.hash==='#gallery'?pics():list()});
@@ -184,6 +211,325 @@ svg{height:520px}svg .ln{stroke-dasharray:1;animation:draw 1.1s both}svg .ad{str
 @keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script type="text/plain" data-boot>
+/* ===== JX CORE · auth · session · ownership sync · records (sections) ===== */
+(()=>{
+if(window.JX)return;
+const BASE=String(window.JAKDF_API_BASE||'').replace(/\/$/,'');
+const SITE_KEYS=['edit','gone','relGone','ov','par','owner','ai','time','files','pics','tr'];
+const KINDS=[['personal',['Personal','ข้อมูลส่วนตัว','個人情報']],['family',['Family','ครอบครัว','家族']],['relationships',['Relationships','ความสัมพันธ์','関係']],['gallery',['Gallery','แกลเลอรี','ギャラリー']],['timeline',['Timeline','ไทม์ไลน์','年表']],['classified',['Classified files','แฟ้มลับ','機密文書']],['owner-notes',['Owner’s notes','บันทึกของเจ้าของ','オーナーメモ']]];
+const PRIVATE=new Set(['classified','owner-notes']);
+const GCATS=['Illustrations','Reference Sheets','Outfits','Expressions','Comics','Fanart','AU'];
+const tt=(e,th,ja)=>[e,th,ja][L];
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+
+/* ---------- state ---------- */
+let me=null,online=true,timer=0,busy=false,again=false,warnedOffline=false;
+const KC=new Map();            // id → {owner_id,owner_name,json}   ตัวละครที่รู้ว่ามีบน server
+const KR=new Map();            // key → {id,owner_id}               ความสัมพันธ์ที่รู้ว่ามีบน server
+const RMETA=new WeakMap();     // [a,b,k,au] → {id,owner_id}
+const LAST={};                 // site key → json ล่าสุดที่ sync กับ server
+const SYNCED=new Set(rd('jakdf-jx-synced',[]));
+const persistSynced=()=>{try{localStorage.setItem('jakdf-jx-synced',JSON.stringify([...SYNCED].slice(-5000)))}catch(e){}};
+
+/* ---------- client API ---------- */
+const api=async(url,options={})=>{
+  const r=await fetch(BASE+url,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const data=await r.json().catch(()=>({}));
+  if(r.status===401)throw Object.assign(new Error(data.error||'UNAUTHORIZED'),{code:401});
+  if(!r.ok)throw Object.assign(new Error(data.error||'เกิดข้อผิดพลาด'),{code:r.status});
+  return data};
+const isAdm=()=>!!me&&me.role==='admin';
+const isUser=()=>!!me;
+const canWrite=ownerId=>!!me&&(isAdm()||ownerId===me.id);
+const isBase=c=>base.some(b=>b.id===c.id);
+const canChar=c=>{if(!me||!c)return false;if(isAdm())return true;if(isBase(c))return false;return !c.owner_id||c.owner_id===me.id};
+
+const toast=msg=>{if(!msg)return;let t=$('#jxtoast');if(!t){t=document.createElement('div');t.id='jxtoast';t.setAttribute('role','status');dock().prepend(t)}t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},4500)};
+function dock(){let d=$('#jxdock');if(!d){d=document.createElement('div');d.id='jxdock';document.body.append(d)}return d}
+/** เรียก API แบบเงียบ: 401 → เปิด dialog เข้าสู่ระบบ, error อื่น → toast (ไม่โยนต่อ) */
+const run=async fn=>{try{return await fn()}catch(e){if(e&&e.code===401){onUnauth();return undefined}toast(e&&e.message?e.message:String(e));return undefined}};
+function onUnauth(){me=null;paint();openAuth()}
+const need=()=>{if(me)return true;openAuth();return false};
+
+/* ---------- auth dialog ---------- */
+let regMode=false;
+function authDlg(){
+  let d=$('#jxAuth');if(d)return d;
+  d=document.createElement('dialog');d.id='jxAuth';
+  d.innerHTML=`<form id="jxAuthForm" class="jxform" autocomplete="on"><h2 id="jxAuthTitle"></h2>
+<label><span id="jxlU"></span><input name="discordUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="33"></label>
+<label><span id="jxlP"></span><input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
+<p id="jxAuthErr" class="jxerr" role="alert"></p>
+<div class="jxactions"><button type="submit" class="jxp" id="jxAuthOk"></button><button type="button" id="jxAuthTg"></button><button type="button" id="jxAuthX" aria-label="close">✕</button></div>
+<small id="jxAuthHint"></small></form>`;
+  document.body.append(d);
+  const f=d.querySelector('form'),err=m=>{d.querySelector('#jxAuthErr').textContent=m||''};
+  d.querySelector('#jxAuthTg').onclick=()=>{regMode=!regMode;paintAuth()};
+  d.querySelector('#jxAuthX').onclick=()=>d.close();
+  f.onsubmit=async e=>{e.preventDefault();const ok=d.querySelector('#jxAuthOk');err('');ok.disabled=true;
+    try{const res=await api(regMode?'/api/register':'/api/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+      me=res.user;f.reset();d.close();paint();await hydrate(true);toast(tt('Signed in as @','เข้าสู่ระบบแล้ว @','ログインしました @')+me.discordUsername)}
+    catch(x){err(x.message)}finally{ok.disabled=false}};
+  return d}
+function paintAuth(){const d=authDlg();
+  d.querySelector('#jxAuthTitle').textContent=regMode?tt('Create account','สร้างบัญชี','アカウント作成'):tt('Sign in','เข้าสู่ระบบ','ログイン');
+  d.querySelector('#jxlU').textContent='Discord username';
+  d.querySelector('#jxlP').textContent=tt('Password (8+ characters)','รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)','パスワード（8文字以上）');
+  d.querySelector('#jxAuthOk').textContent=tt('Confirm','ยืนยัน','決定');
+  d.querySelector('#jxAuthTg').textContent=regMode?tt('Back to sign in','กลับไปเข้าสู่ระบบ','ログインへ'):tt('New account','สร้างบัญชีใหม่','新規登録');
+  d.querySelector('#jxAuthHint').textContent=tt('Your characters can be edited only by your account.','ตัวละครของคุณแก้ไขได้เฉพาะบัญชีของคุณเท่านั้น','キャラクターは本人のアカウントのみ編集できます。');
+  d.querySelector('#jxAuthForm input[name=password]').autocomplete=regMode?'new-password':'current-password'}
+function openAuth(register){if(register!==undefined)regMode=!!register;paintAuth();const d=authDlg();d.querySelector('#jxAuthErr').textContent='';if(!d.open)d.showModal()}
+
+function acctDlg(){let d=$('#jxAcct');if(d)return d;d=document.createElement('dialog');d.id='jxAcct';document.body.append(d);return d}
+function openAccount(){const d=acctDlg();
+  d.innerHTML=`<div class="jxform"><h2>@${esc(me.discordUsername)}</h2><p><span class="tag">${me.role==='admin'?'ADMIN':'USER'}</span></p><div class="jxactions">${isAdm()?`<button class="jxp" id="jxGoAdm">${tt('Admin page','หน้าจัดการ','管理ページ')}</button>`:''}<button id="jxOut">${tt('Sign out','ออกจากระบบ','ログアウト')}</button><button id="jxAcX" aria-label="close">✕</button></div></div>`;
+  d.querySelector('#jxAcX').onclick=()=>d.close();
+  const g=d.querySelector('#jxGoAdm');if(g)g.onclick=()=>{d.close();location.hash='#admin'};
+  d.querySelector('#jxOut').onclick=async()=>{await run(()=>api('/api/logout',{method:'POST'}));me=null;d.close();paint();await hydrate(true)};
+  d.showModal()}
+
+/* ---------- ui state (nav / account button / admin bar) ---------- */
+function paint(){
+  document.body.classList.toggle('adm',isAdm());document.body.classList.toggle('usr',isUser());
+  if(!isAdm())document.querySelectorAll('#nav a[href="#admin"]').forEach(a=>a.remove());
+  let lk=$('#lk');
+  if(!lk){lk=document.createElement('button');lk.id='lk';lk.type='button';const h=document.querySelector('header');if(h)h.prepend(lk);lk.onclick=()=>me?openAccount():openAuth(false)}
+  lk.textContent=me?'👤 @'+me.discordUsername:'🔒 '+tt('Sign in','เข้าสู่ระบบ','ログイン');
+  lk.setAttribute('aria-label',me?'Account':'Sign in');
+  let bar=$('#jxbar');
+  if(isAdm()&&!bar){bar=document.createElement('div');bar.id='jxbar';
+    bar.innerHTML=`<span>Admin ✓</span><button type="button" id="jxpub">☁ Publish</button><button type="button" id="jxpull">⟳ Pull</button><span id="jxst" role="status"></span>`;dock().append(bar);
+    bar.querySelector('#jxpub').onclick=()=>run(async()=>{await flush(true);st('Saved ✓ '+new Date().toLocaleTimeString())});
+    bar.querySelector('#jxpull').onclick=()=>run(async()=>{st('Loading…');await hydrate(true);st('Up to date')})}
+  if(!isAdm()&&bar)bar.remove()}
+const st=m=>{const e=$('#jxst');if(e)e.textContent=m};
+
+/* ---------- mapping server rows ⇄ client objects ---------- */
+const charJson=c=>{const o={};for(const k in c){if(k==='id'||k==='owner_id'||k==='owner_name')continue;if(c[k]!==undefined)o[k]=c[k]}
+  const p=my.par&&my.par[c.id];if(p&&(p.mother||p.father))o._par=p;return JSON.stringify(o)};
+const mkChar=r=>{const d={...r.data};if(d._par){my.par=my.par||{};my.par[r.id]=d._par;delete d._par}return Object.assign(d,{id:r.id,owner_id:r.owner_id,owner_name:r.owner_name})};
+const relKey=r=>r[0]+'>'+r[1]+'>'+r[2]+'>'+(r[3]||'');
+const relOf=row=>[row.a,row.b,row.kind,row.au||''];
+
+function applySite(site){
+  const diff=SITE_KEYS.filter(k=>site[k]!==undefined&&JSON.stringify(site[k])!==JSON.stringify(my[k]));
+  SITE_KEYS.forEach(k=>{if(site[k]!==undefined)LAST[k]=JSON.stringify(site[k])});
+  if(!diff.length)return false;
+  let first=false;try{first=!sessionStorage.getItem('jr')}catch(e){}
+  if(first){ // ค่าที่ชั้นอื่นใช้ตอนบูต (เช่น my.edit/gone) ต้องโหลดใหม่หนึ่งครั้ง
+    try{const cur=JSON.parse(localStorage.getItem('jakdf')||'{}');diff.forEach(k=>cur[k]=site[k]);localStorage.setItem('jakdf',JSON.stringify(cur));sessionStorage.setItem('jr','1')}catch(e){return false}
+    setTimeout(()=>location.reload(),250);return true}
+  diff.forEach(k=>{my[k]=site[k]});return false}
+
+function applyChars(rows){
+  const ids=new Set(rows.map(r=>r.id));KC.clear();
+  const fresh=rows.map(r=>{const c=mkChar(r);KC.set(r.id,{owner_id:r.owner_id,owner_name:r.owner_name,json:charJson(c)});SYNCED.add(r.id);return c});
+  const legacy=my.chars.filter(c=>!ids.has(c.id)&&!SYNCED.has(c.id)); // ตัวละครที่เคยเก็บในเครื่องแต่ยังไม่เคยส่งขึ้น server → ส่งขึ้นหลังล็อกอิน ไม่ทิ้ง
+  my.chars.splice(0,my.chars.length,...fresh,...legacy)}
+
+function applyRels(rows){
+  KR.clear();const keys=new Set();
+  const fresh=rows.map(row=>{const a=relOf(row),k=relKey(a);keys.add(k);RMETA.set(a,{id:row.id,owner_id:row.owner_id});KR.set(k,{id:row.id,owner_id:row.owner_id});SYNCED.add('r:'+k);return a});
+  const legacy=my.rel.filter(r=>!keys.has(relKey(r))&&!SYNCED.has('r:'+relKey(r)));
+  my.rel.splice(0,my.rel.length,...fresh,...legacy)}
+
+/** แผนผัง: อัปเดต snapshot ในหน่วยความจำจากข้อมูลล่าสุด (ไม่แตะ my.rel) */
+const treeSnap=()=>{try{if(window.JX&&JX.snapTree&&my.tr)JX.snapTree()}catch(e){}};
+
+async function hydrate(force){
+  try{
+    const [site,chs,rels]=await Promise.all([api('/api/site'),api('/api/characters'),api('/api/relations')]);
+    online=true;
+    if(applySite(site))return;
+    applyChars(chs);applyRels(rels);persistSynced();
+    treeSnap();try{localStorage.setItem('jakdf',JSON.stringify(my))}catch(e){}
+    SEC.cache.clear();render();
+    if(me&&(force||!hydrate.once)){hydrate.once=1;dirty()} // ส่งข้อมูลที่ค้างในเครื่อง (migrate) ขึ้น server
+  }catch(e){
+    if(e&&e.code===401)return;
+    online=false;if(!warnedOffline){warnedOffline=true;toast(tt('Server unreachable — showing saved data only.','เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ แสดงเฉพาะข้อมูลที่บันทึกไว้','サーバーに接続できません'))}}}
+
+/* ---------- diff-push (ทุกชั้นเรียก save() → dirty() → ส่งเฉพาะสิ่งที่เปลี่ยน; server ตรวจ owner_id อีกชั้น) ---------- */
+function dirty(){treeSnap();clearTimeout(timer);timer=setTimeout(()=>{flush().catch(e=>{if(e&&e.code===401)onUnauth();else toast(e&&e.message)})},400)}
+async function flush(force){
+  if(!me||!online&&!force)return;
+  if(busy){again=true;return}
+  busy=true;let touched=false;
+  try{do{again=false;
+    touched=(await pushChars())||touched;touched=(await pushRels())||touched;await pushSite(force);
+  }while(again);
+  if(touched){persistSynced();SEC.cache.clear();try{localStorage.setItem('jakdf',JSON.stringify(my))}catch(e){}}
+  }finally{busy=false}
+  if(touched)render()}
+
+const step=async(fn,onFail)=>{try{return await fn()}catch(e){if(e&&e.code===401)throw e;if(onFail)onFail(e);else toast(e.message);return null}};
+const deny=()=>toast(tt('You can only change your own data.','แก้ไขหรือลบได้เฉพาะข้อมูลของคุณเอง','自分のデータのみ変更できます'));
+
+async function pushChars(){
+  let touched=false;const cur=new Set();
+  for(const c of my.chars.slice()){
+    cur.add(c.id);const k=KC.get(c.id),json=charJson(c);
+    if(!k){ // ใหม่ → POST (server กำหนด owner_id จาก session)
+      const row=await step(()=>api('/api/characters',{method:'POST',body:JSON.stringify({id:c.id,data:JSON.parse(json)})}),
+        e=>{toast(e.message);if(e.code){const i=my.chars.indexOf(c);if(i>=0)my.chars.splice(i,1);touched=true}}); // server ปฏิเสธ (4xx) → เอาออก · เครือข่ายล้ม → เก็บไว้ลองใหม่
+      if(row){c.owner_id=row.owner_id;c.owner_name=row.owner_name;KC.set(c.id,{owner_id:row.owner_id,owner_name:row.owner_name,json:charJson(c)});SYNCED.add(c.id);touched=true}
+    }else if(k.json!==json){
+      if(!canWrite(k.owner_id)){deny();revertChar(c,k);touched=true;continue}
+      const row=await step(()=>api('/api/characters/'+encodeURIComponent(c.id),{method:'PUT',body:JSON.stringify({data:JSON.parse(json)})}),e=>{toast(e.message);revertChar(c,k);touched=true});
+      if(row)k.json=json}}
+  for(const[id,k]of[...KC]){
+    if(cur.has(id))continue;
+    if(!canWrite(k.owner_id)){deny();const c=mkChar({id,owner_id:k.owner_id,owner_name:k.owner_name,data:JSON.parse(k.json)});my.chars.push(c);touched=true;continue}
+    const ok=await step(()=>api('/api/characters/'+encodeURIComponent(id),{method:'DELETE'}),e=>{if(e.code!==404)toast(e.message)});
+    KC.delete(id);SEC.cache.delete(id);touched=true;void ok}
+  return touched}
+function revertChar(c,k){const id=c.id;for(const x of Object.keys(c))delete c[x];const d=JSON.parse(k.json);if(d._par){my.par[id]=d._par;delete d._par}Object.assign(c,d,{id,owner_id:k.owner_id,owner_name:k.owner_name})}
+
+const relAllowed=r=>{if(isAdm())return true;let own=false;for(const id of[r[0],r[1]]){const k=KC.get(id);if(k){if(k.owner_id!==me.id)return false;own=true}else if(my.chars.some(c=>c.id===id))own=true}return own};
+async function pushRels(){
+  let touched=false;
+  for(const[key,k]of[...KR]){ // 1) ลบ
+    const still=my.rel.some(r=>RMETA.get(r)&&RMETA.get(r).id===k.id);
+    if(still)continue;
+    if(!canWrite(k.owner_id)){deny();continue}
+    await step(()=>api('/api/relations/'+k.id,{method:'DELETE'}),e=>{if(e.code!==404)toast(e.message)});
+    KR.delete(key);touched=true}
+  for(const r of my.rel.slice()){ // 2) แก้ไข  3) สร้าง
+    const m=RMETA.get(r),key=relKey(r);
+    if(m){const known=[...KR].find(([,v])=>v.id===m.id);if(known&&known[0]!==key){
+        if(!canWrite(m.owner_id)){deny();continue}
+        const row=await step(()=>api('/api/relations/'+m.id,{method:'PUT',body:JSON.stringify({a:r[0],b:r[1],kind:r[2],au:r[3]||''})}));
+        if(row){KR.delete(known[0]);KR.set(key,{id:m.id,owner_id:m.owner_id});SYNCED.add('r:'+key);touched=true}}continue}
+    if(!relAllowed(r)){const i=my.rel.indexOf(r);if(i>=0)my.rel.splice(i,1);deny();touched=true;continue}
+    const row=await step(()=>api('/api/relations',{method:'POST',body:JSON.stringify({a:r[0],b:r[1],kind:r[2],au:r[3]||''})}),e=>{
+      if(e.code){const i=my.rel.indexOf(r);if(i>=0)my.rel.splice(i,1);if(e.code!==409)toast(e.message);touched=true}else toast(e.message)});
+    if(row){RMETA.set(r,{id:row.id,owner_id:row.owner_id});KR.set(key,{id:row.id,owner_id:row.owner_id});SYNCED.add('r:'+key);touched=true}}
+  return touched}
+
+async function pushSite(force){
+  if(!isAdm())return;
+  for(const k of SITE_KEYS){
+    if(my[k]===undefined)continue;const j=JSON.stringify(my[k]);
+    if(!force&&j===LAST[k])continue;
+    if(force&&j===LAST[k]&&(my[k]==null||(typeof my[k]==='object'&&!Object.keys(my[k]).length&&!Array.isArray(my[k]))))continue;
+    st('Saving…');
+    await api('/api/site/'+k,{method:'PUT',body:JSON.stringify({value:my[k]})});LAST[k]=j;st('Saved ✓ '+new Date().toLocaleTimeString())}}
+
+/* ---------- permission helpers used by the page ---------- */
+const canAdd=k=>{if(k==='chars'||k==='rel')return need();if(!isAdm()){toast(tt('Admins only.','เฉพาะผู้ดูแลระบบ','管理者のみ'));return false}return true};
+const canDelete=(k,i)=>{
+  if(!need())return false;
+  if(k==='chars'){const c=my.chars[i];return !!c&&(canChar(c)||(deny(),false))}
+  if(k==='rel'){const r=my.rel[i],m=r&&RMETA.get(r);return !m||canWrite(m.owner_id)||(deny(),false)}
+  return isAdm()||(deny(),false)};
+const guardBaseRel=ref=>{if(String(ref).startsWith('b:')&&!isAdm()){deny();return false}return true};
+const adminDenied=()=>`<div class="g"><h3>${tt('Admin only','เฉพาะผู้ดูแลระบบ','管理者のみ')}</h3><p>${me?tt('You are signed in as @','คุณเข้าสู่ระบบเป็น @','ログイン中：@')+esc(me.discordUsername)+' (user). '+tt('Edit your own characters from their profile pages.','แก้ไขตัวละครของคุณได้ที่หน้าโปรไฟล์ของตัวละคร','自分のキャラはプロフィールページで編集できます。'):tt('Please sign in with an admin account.','กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแล','管理者アカウントでログインしてください。')}</p><div class="row"><button class="jxp" data-jxlogin>${me?tt('Account','บัญชีของฉัน','アカウント'):tt('Sign in','เข้าสู่ระบบ','ログイン')}</button></div></div>`;
+
+/* ---------- records: 7 หมวดต่อตัวละคร (sections) ---------- */
+const SEC={cache:new Map(),at:new Map()};let secTab='personal';
+const loadSecs=async(id,force)=>{const hit=SEC.cache.get(id);if(hit&&!force&&Date.now()-SEC.at.get(id)<20000)return hit;
+  const rows=await api('/api/characters/'+encodeURIComponent(id)+'/sections');SEC.cache.set(id,rows);SEC.at.set(id,Date.now());return rows};
+function secCard(s,can){const n=KINDS.find(k=>k[0]===s.kind);
+  return `<article class="jxcard"><div class="row"><b>${esc(s.title||(n?n[1][L]:s.kind))}</b>${s.category?`<span class="tag">${esc(s.category)}</span>`:''}</div>${s.text?`<p class="jxtext">${esc(s.text)}</p>`:''}${s.image?`<img src="${esc(s.image)}" alt="">`:''}${can?`<div class="row"><button type="button" data-jxedit="${s.id}">${tt('Edit','แก้ไข','編集')}</button><button type="button" class="jxdanger" data-jxdel="${s.id}">${tt('Delete','ลบ','削除')}</button></div>`:''}</article>`}
+function paintSecs(host,c,rows){
+  const can=canChar(c),kinds=KINDS.filter(([k])=>can||!PRIVATE.has(k));
+  if(!kinds.some(k=>k[0]===secTab))secTab='personal';
+  const items=(rows||[]).filter(s=>s.kind===secTab);
+  host.dataset.cid=c.id;
+  host.innerHTML=`<div class="row jxhead"><h2>${tt('Records','บันทึกข้อมูล','記録')}</h2>${c.owner_name?`<span class="tag">@${esc(c.owner_name)}</span>`:''}</div><div class="tabs" role="tablist">${kinds.map(([k,n])=>`<button type="button" role="tab" data-jxs="${k}" aria-selected="${k===secTab}">${esc(n[L])}</button>`).join('')}</div>${can?`<p><button type="button" class="jxp" data-jxadd>＋ ${tt('Add record','เพิ่มข้อมูล','追加')}</button></p>`:''}<div class="jxgrid">${rows?(items.length?items.map(s=>secCard(s,can&&canWrite(s.owner_id))).join(''):`<p class="empty">${tt('Nothing here yet.','ยังไม่มีข้อมูลในหมวดนี้','まだありません。')}</p>`):`<p class="empty">…</p>`}</div>`}
+function secPanel(){
+  const h=location.hash.slice(1);if(!h.startsWith('profile-'))return;
+  const c=by(h.slice(8));if(!c||!KC.has(c.id))return;
+  let host=$('#jxSecs');if(!host){host=document.createElement('section');host.id='jxSecs';host.className='g jxsecs';$('#app').append(host)}
+  paintSecs(host,c,SEC.cache.get(c.id));
+  if(!SEC.cache.has(c.id)||Date.now()-(SEC.at.get(c.id)||0)>20000)loadSecs(c.id,true).then(r=>{if($('#jxSecs')===host)paintSecs(host,c,r)}).catch(()=>{})}
+
+const shrinkImg=(file,max=1600,q=.85)=>new Promise((ok,no)=>{
+  if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))return no(new Error(tt('Please choose a PNG, JPEG, WebP or GIF image.','เลือกรูป PNG, JPEG, WebP หรือ GIF เท่านั้น','PNG/JPEG/WebP/GIFを選択してください')));
+  if(file.size>12e6)return no(new Error(tt('Image is larger than 12 MB.','รูปใหญ่เกิน 12MB','12MBを超えています')));
+  const u=URL.createObjectURL(file),im=new Image;
+  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*s));cv.height=Math.max(1,Math.round(im.height*s));
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',q))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error(tt('Could not read this image.','อ่านรูปนี้ไม่ได้','画像を読み込めません')))};im.src=u});
+
+let secItem=null,secImg;
+function secDlg(){
+  let d=$('#jxSec');if(d)return d;
+  d=document.createElement('dialog');d.id='jxSec';
+  d.innerHTML=`<form class="jxform" id="jxSecForm" novalidate><h2 id="jxSecH"></h2>
+<div class="jxfg"><label><span data-t="kind"></span><select name="kind">${KINDS.map(([k,n])=>`<option value="${k}">${esc(n[L])}</option>`).join('')}</select></label>
+<label><span data-t="category"></span><input name="category" list="jxCats" maxlength="80" autocomplete="off"><datalist id="jxCats"></datalist></label>
+<label class="wide"><span data-t="title"></span><input name="title" maxlength="200" autocomplete="off"></label>
+<label class="wide"><span data-t="text"></span><textarea name="text" rows="6" maxlength="20000"></textarea></label>
+<div class="wide jximg"><label><span data-t="image"></span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><div id="jxPrev"></div><button type="button" id="jxImgClr"></button></div></div>
+<p class="jxerr" id="jxSecErr" role="alert"></p>
+<div class="jxactions"><button type="submit" class="jxp" id="jxSecOk"></button><button type="button" id="jxSecX"></button></div></form>`;
+  document.body.append(d);
+  const f=d.querySelector('form'),err=m=>{d.querySelector('#jxSecErr').textContent=m||''};
+  const prev=()=>{d.querySelector('#jxPrev').innerHTML=secImg?`<img src="${esc(secImg)}" alt="">`:'';d.querySelector('#jxImgClr').hidden=!secImg};
+  const cats=()=>{d.querySelector('#jxCats').innerHTML=(f.elements.kind.value==='gallery'?GCATS:['General']).map(x=>`<option value="${x}">`).join('')};
+  f.elements.kind.onchange=cats;
+  d.querySelector('#jxSecX').onclick=()=>d.close();
+  d.querySelector('#jxImgClr').onclick=()=>{secImg='';f.elements.image.value='';prev()};
+  f.elements.image.onchange=async()=>{const file=f.elements.image.files[0];if(!file)return;err('');try{secImg=await shrinkImg(file);prev()}catch(e){f.elements.image.value='';err(e.message)}};
+  f.onsubmit=async e=>{e.preventDefault();err('');
+    const c=by($('#jxSecs')?.dataset.cid);if(!c||!canChar(c)){err(tt('You can only edit your own characters.','แก้ไขได้เฉพาะตัวละครของคุณ','自分のキャラのみ編集できます'));return}
+    if(secItem&&!canWrite(secItem.owner_id)){err(tt('You can only edit your own records.','แก้ไขได้เฉพาะข้อมูลของคุณ','自分の記録のみ編集できます'));return}
+    const body={kind:f.elements.kind.value,title:f.elements.title.value.trim(),text:f.elements.text.value.trim(),category:f.elements.category.value.trim(),image:secImg||''};
+    if(!body.title&&!body.text){err(tt('Please enter a title or some text.','กรุณากรอกหัวข้อหรือเนื้อหา','タイトルか本文を入力してください'));return}
+    const ok=d.querySelector('#jxSecOk');ok.disabled=true;
+    try{const url='/api/characters/'+encodeURIComponent(c.id)+'/sections'+(secItem?'/'+secItem.id:'');
+      await api(url,{method:secItem?'PUT':'POST',body:JSON.stringify(body)});
+      secTab=body.kind;d.close();SEC.cache.delete(c.id);await loadSecs(c.id,true);secPanel();treeSnap()}
+    catch(x){if(x.code===401){d.close();onUnauth()}else err(x.message)}finally{ok.disabled=false}};
+  d.paint=item=>{secItem=item||null;secImg=item?item.image||'':'';f.reset();err('');
+    d.querySelector('#jxSecH').textContent=item?tt('Edit record','แก้ไขข้อมูล','記録を編集'):tt('Add record','เพิ่มข้อมูล','記録を追加');
+    const T={kind:['Section','หมวด','区分'],category:['Sub-category','หมวดย่อย','サブカテゴリ'],title:['Title','หัวข้อ','タイトル'],text:['Details','รายละเอียด','本文'],image:['Image (optional)','รูปภาพ (ไม่บังคับ)','画像（任意）']};
+    d.querySelectorAll('[data-t]').forEach(s=>s.textContent=T[s.dataset.t][L]);
+    d.querySelector('#jxImgClr').textContent=tt('Remove image','ลบรูป','画像を削除');
+    d.querySelector('#jxSecOk').textContent=tt('Save','บันทึก','保存');d.querySelector('#jxSecX').textContent=tt('Cancel','ยกเลิก','キャンセル');
+    f.elements.kind.value=item?item.kind:secTab;f.elements.title.value=item?item.title:'';f.elements.text.value=item?item.text:'';f.elements.category.value=item?item.category:'';cats();prev()};
+  return d}
+/** แทน prompt() เดิม: ฟอร์ม <dialog> เต็มรูปแบบ (title · text · category · image) */
+function sectionDialog(item=null){
+  const c=by($('#jxSecs')?.dataset.cid);if(!c)return;
+  if(!need())return;if(!canChar(c))return deny();
+  if(item&&!canWrite(item.owner_id))return deny();
+  const d=secDlg();d.paint(item);d.showModal();setTimeout(()=>d.querySelector('[name=title]').focus(),30)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-jxs],[data-jxadd],[data-jxedit],[data-jxdel],[data-jxlogin]');if(!b)return;
+  if('jxlogin'in b.dataset){me?openAccount():openAuth(false);return}
+  const host=b.closest('#jxSecs'),c=host&&by(host.dataset.cid);if(!c)return;
+  if(b.dataset.jxs){secTab=b.dataset.jxs;paintSecs(host,c,SEC.cache.get(c.id))}
+  else if('jxadd'in b.dataset)sectionDialog();
+  else if(b.dataset.jxedit){const s=(SEC.cache.get(c.id)||[]).find(x=>x.id===+b.dataset.jxedit);if(s)sectionDialog(s)}
+  else if(b.dataset.jxdel){const s=(SEC.cache.get(c.id)||[]).find(x=>x.id===+b.dataset.jxdel);if(!s||!canChar(c))return;if(!canWrite(s.owner_id))return deny();
+    if(!confirm(tt('Delete this record?','ลบข้อมูลนี้?','この記録を削除しますか？')))return;
+    run(async()=>{await api('/api/characters/'+encodeURIComponent(c.id)+'/sections/'+s.id,{method:'DELETE'});SEC.cache.delete(c.id);await loadSecs(c.id,true);secPanel();treeSnap()})}});
+
+afterRender('jx-records',secPanel);
+
+/* ---------- bridge: gate เดิม (ยืนยัน Discord) → ล็อกอิน/สมัคร Express ด้วย credential เดียวกัน ---------- */
+let prevAuth=window.JAKDF_AUTH;
+const bridge=async(u,p)=>{try{const body=JSON.stringify({discordUsername:u,password:p});
+  try{me=(await api('/api/login',{method:'POST',body})).user}catch(e){if(e.code===401)try{me=(await api('/api/register',{method:'POST',body})).user}catch(x){}}
+  if(me){paint();await hydrate(true)}}catch(e){}};
+Object.defineProperty(window,'JAKDF_AUTH',{configurable:true,get:()=>async(u,p)=>{const r=prevAuth?await prevAuth(u,p):'';if(!r&&JX.BRIDGE)await bridge(u,p);return r},set:fn=>{prevAuth=fn}});
+
+window.JX={BRIDGE:true,api,run,toast,paint,openAuth,openAccount,sectionDialog,
+  isAdm,isUser,canChar,canWrite,canAdd,canDelete,guardBaseRel,adminDenied,need,dirty,flush,hydrate,
+  get user(){return me}};
+
+/* ---------- boot: ใครล็อกอินอยู่ → โหลดข้อมูลจาก server ---------- */
+(async()=>{
+  try{me=(await api('/api/me')).user}catch(e){me=null}
+  paint();await hydrate();paint()})();
+})();
+
+</script>
 <script type="text/plain" data-boot>
 Object.assign(my,{edit:my.edit||{},gone:my.gone||[],relGone:my.relGone||[],ov:my.ov||{},par:my.par||{},owner:my.owner||null,draft:my.draft||null});
 const L3=(e,th,ja)=>[e,th,ja];
@@ -229,16 +575,15 @@ profile=function(c){let body;
  else if(tab===5)body=my.pics.filter(p=>p.who===c.id).map(p=>`<img src="${esc(p.src)}" alt=""><p>${esc(p.text)} · ${esc(p.credit)}</p>`).join('')||`<p>${w('empty')}</p>`;
  else body='<dl>'+TB[tab][1].map(k=>`<dt>${w(k)}</dt><dd>${esc(t(c[k]))||w('na')}</dd>`).join('')+'</dl>';
  return`<div class="g row">${pt(c)}<div><h1>${nm(c)}</h1><p>${c.n.map(esc).join(' / ')}<br>JAKDF-${esc(c.id.toUpperCase())}</p>${badge(c)}</div></div><div class="tabs" role="tablist">${TB.map((x,i)=>`<button role="tab" aria-selected="${i===tab}" data-tab="${i}">${t(x[0])}</button>`).join('')}</div><div class="g">${body}</div>`};
-const old=pages.admin;
 const inp=(k,v,label)=>`<label>${label}<textarea rows="2" data-k="${k}">${esc(v)}</textarea></label>`;
-pages.admin=()=>{const c=by(eid)||chars()[0];eid=c?.id;
+adminStage('lists',h=>{const c=by(eid)||chars()[0];eid=c?.id;
  const ed=c?`<div class="g f"><h3>${w('edit')}</h3><select id="eid">${chars().map(x=>`<option value="${x.id}" ${x.id===eid?'selected':''}>${nm(x)}</option>`).join('')}</select>${pt(c)}<label>${w('portrait')}<input type="file" accept="image/*" id="por"></label>${['n',...TB.flatMap(x=>x[1])].map(k=>inp('c:'+k,t(c[k])||'',w(k==='n'?'name':k))).join('')}<button data-sv>${w('saveB')}</button><button data-kill>${w('del')}</button></div>`:'';
  const list=(title,a)=>`<details class="g f"><summary>${title}</summary>${a}</details>`;
  return ed+list(w('relations'),baseRel.map((r,i)=>`<p>${nm(by(r[0])||{n:['?','?','?']})} · ${w(r[2])} · ${nm(by(r[1])||{n:['?','?','?']})} <button data-rg="${i}">${w('del')}</button></p>`).join(''))
  +list(w('timeline'),baseTime.concat(my.time).map((e,i)=>inp(`time:${i}:1`,t(e[1]),esc(e[0]))).join(''))
  +list(w('files'),baseFiles.concat(my.files).map((f,i)=>inp(`files:${i}:1`,t(f[1]),w('name'))+inp(`files:${i}:2`,t(f[2]),w('desc'))).join(''))
  +list(w('gallery'),my.pics.map((p,i)=>inp(`pic:${i}:credit`,p.credit,w('credit'))+inp(`pic:${i}:text`,p.text,w('desc'))+`<select data-k="pic:${i}:who"><option value="">—</option>${chars().map(x=>`<option value="${x.id}" ${p.who===x.id?'selected':''}>${nm(x)}</option>`).join('')}</select>`).join(''))
- +old()+`<button data-reset>${w('reset')}</button>`};
+ +h+`<button data-reset>${w('reset')}</button>`});
 Object.assign(W,{owner:L3('Owner’s Note','ประกาศจากเจ้าของ','オーナーからのお知らせ'),mother:L3('Mother','แม่','母'),father:L3('Father','พ่อ','父'),parOther:L3('Parent','ผู้ปกครอง','親'),motherOf:L3('Mother of','เป็นแม่ของ','母'),fatherOf:L3('Father of','เป็นพ่อของ','父'),female:L3('Female','หญิง','女性'),male:L3('Male','ชาย','男性'),famInfo:L3('Family Information','ข้อมูลครอบครัว','家族情報'),spouse:L3('Spouse','คู่สมรส','配偶者'),siblings:L3('Siblings','พี่น้อง','兄弟姉妹'),children:L3('Children','บุตร','子'),show:L3('Visible','แสดงผล','表示'),ttl:L3('Title','หัวข้อ','見出し'),txt:L3('Text','ข้อความ','本文')});
 let fid='';
 const kin=c=>{const R=rels(),pr=R.filter(r=>r[2]==='parent'&&r[1]===c.id).map(r=>by(r[0])).filter(Boolean),o=(k,f)=>R.filter(r=>r[2]===k&&f(r)).map(r=>by(r[0]===c.id?r[1]:r[0])).filter(Boolean);return{mother:pr.filter(p=>p.sex==='f'),father:pr.filter(p=>p.sex==='m'),other:pr.filter(p=>p.sex!=='f'&&p.sex!=='m'),kids:R.filter(r=>r[2]==='parent'&&r[0]===c.id).map(r=>by(r[1])).filter(Boolean),sib:o('sib',r=>r[0]===c.id||r[1]===c.id),sp:o('marry',r=>r[0]===c.id||r[1]===c.id)}};
@@ -250,11 +595,10 @@ const OWN0=[{on:1,t:L3('About this archive','เกี่ยวกับคล�
 const OWL=L3('An official note from the owner of this archive. This section is not part of the character database.','ประกาศอย่างเป็นทางการจากเจ้าของฐานข้อมูล ส่วนนี้ไม่ใช่ข้อมูลประวัติตัวละคร','本アーカイブ管理人からの公式なお知らせです。キャラクターデータではありません。');
 const OWN=()=>my.owner||OWN0,D=()=>my.draft||(my.draft=JSON.parse(JSON.stringify(OWN())));
 pages.owner=()=>`<p class='own-lead'>${t(OWL)}</p>`+OWN().filter(s=>s.on).map((s,i)=>`<section class='g own ${s.q?'q':''}' style='animation-delay:${i*.08}s'><span class='tag red'>${String.fromCharCode(65+i)}</span><h2>${esc(t(s.t))}</h2><hr>${esc(t(s.b)).split('\n').filter(x=>x.trim()).map(p=>`<p>${p}</p>`).join('')}</section>`).join('');
-const pa=pages.admin;
-pages.admin=()=>{const c=by(fid)||chars()[0];fid=c?.id;if(!c)return pa();const k=kin(c),opt=(sel)=>`<option value=''>—</option>`+chars().filter(x=>x.id!==c.id).map(x=>`<option value='${x.id}' ${x.id===sel?'selected':''}>${nm(x)}</option>`).join('');
+adminStage('family',h=>{const c=by(fid)||chars()[0];fid=c?.id;if(!c)return h;const k=kin(c),opt=(sel)=>`<option value=''>—</option>`+chars().filter(x=>x.id!==c.id).map(x=>`<option value='${x.id}' ${x.id===sel?'selected':''}>${nm(x)}</option>`).join('');
  const fam=`<div class='g f'><h3>${w('famInfo')}</h3><select id='fid'>${chars().map(x=>`<option value='${x.id}' ${x.id===fid?'selected':''}>${nm(x)}</option>`).join('')}</select><label>${w('mother')}<select data-par='mother'>${opt(k.mother[0]?.id)}</select></label><label>${w('father')}<select data-par='father'>${opt(k.father[0]?.id)}</select></label><label>${w('female')} / ${w('male')}<select data-sx><option value=''>—</option><option value='f' ${c.sex==='f'?'selected':''}>${w('female')}</option><option value='m' ${c.sex==='m'?'selected':''}>${w('male')}</option></select></label></div>`;
  const ow=`<div class='g f'><h3>${w('owner')}</h3>${D().map((s,i)=>`<fieldset class='g f'><label><input type='checkbox' data-ow='${i}:on' ${s.on?'checked':''}> ${w('show')} (${String.fromCharCode(65+i)})</label>${[0,1,2].map(j=>`<label>${['EN','TH','JA'][j]} · ${w('ttl')}<input data-ow='${i}:t:${j}' value='${esc(s.t[j])}'></label>`).join('')}${[0,1,2].map(j=>`<label>${['EN','TH','JA'][j]} · ${w('txt')}<textarea rows='4' data-ow='${i}:b:${j}'>${esc(s.b[j])}</textarea></label>`).join('')}<div class='row'><button data-owmv='${i}:-1'>↑</button><button data-owmv='${i}:1'>↓</button><button data-owdel='${i}'>${w('del')}</button></div></fieldset>`).join('')}<div class='row'><button data-owadd>＋ ${w('add')}</button><button data-owprev>Preview</button><button data-owpub>Publish</button><button data-owrst>Discard draft</button><button data-owexp>${w('exp')}</button></div><textarea id='owout' rows='4' hidden></textarea></div>`;
- return fam+ow+pa()};
+ return fam+ow+h});
 document.head.append(Object.assign(document.createElement('style'),{textContent:`dialog{max-height:88vh;overflow:auto;transition:opacity .45s}dialog::backdrop{background:rgba(16,27,41,.45);backdrop-filter:blur(8px);transition:opacity .45s}dialog.out,dialog.out::backdrop{opacity:0}.own{animation:up .5s both}.own h2{font-size:20px;margin:.3em 0}.own hr{border:0;border-top:1px solid var(--edge)}.own.q{border-top-color:var(--red)}.own.q p{font-style:italic}.own-lead{color:var(--sub)}fieldset{min-width:0;border:1px solid var(--edge)}`}));
 document.addEventListener('change',e=>{const el=e.target,o=el.dataset.ow;if(el.id==='fid'){fid=el.value;render();return}
  if(el.dataset.par){const c=by(fid),k=kin(c),cur={mother:k.mother[0]?.id||'',father:k.father[0]?.id||''};cur[el.dataset.par]=el.value;my.par[c.id]=cur;save();render();return}
@@ -300,50 +644,27 @@ gate.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gnm')gate
 let seen=null;try{seen=localStorage.getItem('jakdf-seen')}catch(e){}if(!seen){showGate();gate.showModal()}else{let nn='';try{nn=localStorage.getItem('jakdf-name')||''}catch(e){}if(!nn){step=1;showGate();gate.showModal()}}
 try{render()}catch(e){}</script>
 <script type="text/plain" data-boot>
-(async()=>{
-const KEYS=['chars','rel','time','files','pics','edit','gone','relGone','ov','par','owner','ai'];
-let usr=null,db=null,adm=false,busy=0;
-try{usr=await claude.use('user');adm=false}catch(e){}
-const AH='04167c3d797e0c8a522a4347ca2b976d7dac0a425934ef1eab30c371da0d3322';try{if(localStorage.getItem('jakdf-adm')===AH)adm=true}catch(e){}
-const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-try{db=await claude.use('db')}catch(e){}
+/* ===== JX UI · visitor log · account button · hooks (แทนชั้น claude.use + รหัสแอดมิน 4 หลักเดิม) ===== */
+(()=>{
+const tt=(e,th,ja)=>[e,th,ja][L];
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const VN=()=>{try{return localStorage.getItem('jakdf-name')||''}catch(e){return ''}};
-const LV=()=>{try{return JSON.parse(localStorage.getItem('jakdf-visits')||'[]')}catch(e){return []}};
-const logVisit=async()=>{const n=VN();if(!n)return;try{if(sessionStorage.getItem('jv'))return;sessionStorage.setItem('jv','1')}catch(e){}
- const e={name:n,t:Date.now(),lang:['en','th','ja'][L]};
- try{const a=LV();a.push(e);localStorage.setItem('jakdf-visits',JSON.stringify(a.slice(-200)))}catch(x){}
- try{if(db)await db.doc('visits/'+e.t+'-'+Math.random().toString(36).slice(2,7)).set(e)}catch(x){}};
-addEventListener('jakdf-name',logVisit);logVisit();
-
-const RM=L3('Admin access uses your claude.ai account (owner or editor only). Please sign in to claude.ai with an editor account.','หน้านี้ใช้ได้เฉพาะเจ้าของหรือผู้แก้ไข ยืนยันตัวตนผ่านบัญชี claude.ai กรุณาล็อกอินด้วยบัญชีที่มีสิทธิ์','管理画面はclaude.aiアカウント（オーナーまたは編集者）でのみ利用できます。');
-const gate=()=>{if(!adm)document.querySelectorAll('#nav a[href="#admin"]').forEach(a=>a.remove())};
-const visitPanel=()=>`<div class='g'><h3>${t(L3('Visitor log','ประวัติผู้เข้าชม','閲覧履歴'))}</h3><div id='vl'>…</div><small>${t(L3('The shared list only includes visitors signed in to claude.ai with contribute access. This device’s list is always recorded.','รายการรวมจะบันทึกเฉพาะผู้ชมที่ล็อกอิน claude.ai และมีสิทธิ์ร่วมแก้ไข ส่วนรายการของเครื่องนี้บันทึกเสมอ','共有リストはclaude.aiにログインし編集権限を持つ閲覧者のみ記録されます。この端末の記録は常に保存されます。'))}</small></div>`;
-const fillVisits=async()=>{const el=$('#vl');if(!el)return;let sh=[];try{if(db){const s=await db.collection('visits').orderBy('t','desc').limit(100).get();sh=s.docs.map(d=>d.data())}}catch(e){}
- let ev=[];try{if(window.JAKDF_SB){const r=await window.JAKDF_SB.from('jakdf_events').select('*').order('t',{ascending:false}).limit(200);ev=r.data||[]}}catch(e){}
- try{ev=ev.concat(JSON.parse(localStorage.getItem('jakdf-members')||'[]').reverse())}catch(e){}
- const lc=LV().slice().reverse(),row=x=>`<li>${esc(x.name)} · ${esc(new Date(x.t).toLocaleString())} · ${esc(x.lang)}</li>`,erow=x=>`<li>${esc(x.type)} · ${esc(x.username)} · ${esc(new Date(x.t).toLocaleString())}</li>`;
- el.innerHTML=`<b>${t(L3('Sign-ups and logins','การสมัครและเข้าสู่ระบบ','登録・ログイン'))} (${ev.length})</b><ul>${ev.map(erow).join('')||'<li>—</li>'}</ul><b>${t(L3('Shared','รวมทุกคน','共有'))} (${sh.length})</b><ul>${sh.map(row).join('')||'<li>—</li>'}</ul><b>${t(L3('This device','เครื่องนี้','この端末'))} (${lc.length})</b><ul>${lc.map(row).join('')||'<li>—</li>'}</ul>`};
-const r0=render;render=function(){r0();gate();document.body.classList.toggle('adm',adm);if(adm&&location.hash==='#admin')fillVisits()};
-document.head.append(Object.assign(document.createElement('style'),{textContent:'body:not(.adm) [data-del]{display:none!important}'}));
-const pa0=pages.admin;pages.admin=()=>adm?visitPanel()+pa0():`<div class='g'><h3>Admin</h3><p>${t(L3('Enter the admin passcode.','ใส่รหัสแอดมินเพื่อเข้าจัดการข้อมูล','管理パスコードを入力してください。'))}</p><div class='row'><input id='ap' type='password' inputmode='numeric' autocomplete='off' placeholder='••••••' style='flex:1;min-width:0'><button data-ap>OK</button></div><p id='aperr' style='color:var(--red)'></p></div>`;
-const lk=document.createElement('button');lk.id='lk';lk.innerHTML=adm?'<svg viewBox="0 0 24 24" style="width:18px;height:18px;display:block;cursor:pointer"><path style="stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round" d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path style="stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round" d="M9 12l2 2 4-4"/></svg>':'<svg viewBox="0 0 24 24" style="width:18px;height:18px;display:block;cursor:pointer"><path style="stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round" d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>';lk.style.cssText='margin-bottom:6px;padding:6px 9px;color:#586879';lk.setAttribute('aria-label','Admin');document.querySelector('header').prepend(lk);
-const pd=document.createElement('dialog');pd.style.cssText='width:min(340px,92vw);padding:20px;text-align:center';pd.innerHTML="<h3>Admin</h3><p><input id='ap2' type='password' inputmode='numeric' autocomplete='off' placeholder='••••••' style='width:100%;text-align:center'></p><p id='ap2e' style='color:var(--red);margin:4px 0'></p><div class='row' style='justify-content:center'><button id='ap2o'>OK</button><button id='ap2c'>✕</button></div>";document.body.append(pd);
-const tryP=async()=>{if(await sha($('#ap2').value.trim())===AH){try{localStorage.setItem('jakdf-adm',AH)}catch(x){}location.hash='#admin';location.reload()}else $('#ap2e').textContent=t(L3('Wrong passcode.','รหัสไม่ถูกต้อง','パスコードが違います。'))};
-lk.onclick=()=>{if(adm){location.hash='#admin';return}$('#ap2').value='';$('#ap2e').textContent='';pd.showModal();setTimeout(()=>$('#ap2').focus(),50)};
-$('#ap2o').onclick=tryP;$('#ap2c').onclick=()=>pd.close();$('#ap2').addEventListener('keydown',e=>{if(e.key==='Enter')tryP()});
-const pull=async()=>{const o={};for(const k of KEYS){const s=await db.doc('site/'+k).get();if(s.exists)o[k]=JSON.parse(s.data().v)}return o};
-const apply=o=>{const cur=JSON.parse(localStorage.getItem('jakdf')||'{}'),n={...cur,...o};if(JSON.stringify(n)===JSON.stringify(cur))return false;localStorage.setItem('jakdf',JSON.stringify(n));return true};
-if(db&&!adm){try{const o=await pull();if(Object.keys(o).length&&apply(o)&&!sessionStorage.getItem('jr')){sessionStorage.setItem('jr','1');location.reload()}}catch(e){}}
-if(adm){const b=document.createElement('div');b.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--glass);border:1px solid var(--edge);padding:6px 10px;border-radius:10px;backdrop-filter:blur(10px);font-size:12px;max-width:92vw';
- b.innerHTML='<span>Admin ✓</span><button id=cx>Exit</button><button id=cp>☁ Publish</button><button id=cl>⟳ Pull</button><span id=cs></span>';document.body.append(b);
- const S=m=>b.querySelector('#cs').textContent=m;
- b.querySelector('#cx').onclick=()=>{try{localStorage.removeItem('jakdf-adm')}catch(e){}location.reload()};
- b.querySelector('#cp').onclick=async()=>{if(!db)return S('Database unavailable');try{S('Saving…');for(const k of KEYS)if(my[k]!==undefined)await db.doc('site/'+k).set({v:JSON.stringify(my[k])});S('Saved ✓ '+new Date().toLocaleTimeString())}catch(e){S('Error: '+(e.code||e.message))}};
- b.querySelector('#cl').onclick=async()=>{if(!db)return S('Database unavailable');try{S('Loading…');const o=await pull();if(Object.keys(o).length&&apply(o))location.reload();else S('Up to date')}catch(e){S('Error: '+(e.code||e.message))}}}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('ap'in d){const v=($('#ap')||{}).value||'';if(await sha(v.trim())===AH){try{localStorage.setItem('jakdf-adm',AH)}catch(x){}location.reload()}else{const m=$('#aperr');if(m)m.textContent=t(L3('Wrong passcode.','รหัสไม่ถูกต้อง','パスコードが違います。'))}}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ap')document.querySelector('[data-ap]').click()});
+const logVisit=()=>{const n=VN();if(!n)return;try{if(sessionStorage.getItem('jv'))return;sessionStorage.setItem('jv','1')}catch(e){}
+  const e={name:n,t:Date.now(),lang:['en','th','ja'][L]};
+  try{const a=rd('jakdf-visits',[]);a.push(e);localStorage.setItem('jakdf-visits',JSON.stringify(a.slice(-200)))}catch(x){}
+  if(JX.user)JX.run(()=>JX.api('/api/visits',{method:'POST',body:JSON.stringify({name:e.name,lang:e.lang})}))};
+addEventListener('jakdf-name',logVisit);setTimeout(logVisit,1500);
+const visitPanel=()=>`<div class='g'><h3>${tt('Visitor log','ประวัติผู้เข้าชม','閲覧履歴')}</h3><div id='vl'>…</div><small>${tt('Shared list shows signed-in visitors; this device’s list is always recorded.','รายการรวมแสดงผู้ที่ล็อกอิน ส่วนรายการของเครื่องนี้บันทึกเสมอ','共有リストはログイン済みの閲覧者のみ。この端末の記録は常に保存されます。')}</small></div>`;
+const fillVisits=async()=>{const el=$('#vl');if(!el)return;
+  const sh=(await JX.run(()=>JX.api('/api/visits')))||[];
+  const lc=rd('jakdf-visits',[]).slice().reverse(),row=x=>`<li>${esc(x.name)} · ${esc(new Date(x.t).toLocaleString())} · ${esc(x.lang)}</li>`;
+  if(!$('#vl')===el)return;
+  el.innerHTML=`<b>${tt('Shared','รวมทุกคน','共有')} (${sh.length})</b><ul>${sh.map(x=>row({...x,name:x.name+(x.username?' (@'+x.username+')':'')})).join('')||'<li>—</li>'}</ul><b>${tt('This device','เครื่องนี้','この端末')} (${lc.length})</b><ul>${lc.map(row).join('')||'<li>—</li>'}</ul>`};
+adminStage('visits',h=>visitPanel()+h);
+afterRender('jx-gate',()=>{JX.paint();if(JX.isAdm()&&location.hash==='#admin')fillVisits()});
 try{render()}catch(e){}
 })();
+
 </script>
 <script type="text/plain" data-boot>
 (()=>{
@@ -365,22 +686,22 @@ const applyBg=()=>{let s=document.getElementById('bgcss');if(!s)document.head.ap
 const PS=['#eef2f6','#fff7ed','#fdf2f8','#ecfdf5','#eff6ff','#f5f3ff','#101B29','#1a1423','#0f1f17','#000000'];
 const src=ref=>{const[s,i]=ref.split(':');return(s==='b'?baseRel:my.rel)[+i]},rk=r=>r[0]+'>'+r[1]+'>'+r[2];
 const rows=c=>[...baseRel.map((r,i)=>['b:'+i,r]),...my.rel.map((r,i)=>['m:'+i,r])].filter(([,r])=>(r[0]===c.id||r[1]===c.id)&&by(r[0])&&by(r[1]));
-const mut=(ref,nr,sw)=>{const[s,i]=ref.split(':'),r=src(ref),o=rk(r),m=RM()[o];if(s==='m')my.rel[+i]=nr;else{my.relGone.push(r.slice(0,3).join());baseRel.splice(+i,1);my.rel.push(nr)}delete RM()[o];if(m)RM()[rk(nr)]=sw?{...m,va:m.vb,vb:m.va}:m};
-const dropR=ref=>{const[s,i]=ref.split(':'),r=src(ref);if(!r)return;delete RM()[rk(r)];if(s==='b'){my.relGone.push(r.slice(0,3).join());baseRel.splice(+i,1)}else my.rel.splice(+i,1)};
+const mut=(ref,nr,sw)=>{if(!JX.guardBaseRel(ref))return;const[s,i]=ref.split(':'),r=src(ref),o=rk(r),m=RM()[o];if(s==='m')my.rel[+i]=nr;else{my.relGone.push(r.slice(0,3).join());baseRel.splice(+i,1);my.rel.push(nr)}delete RM()[o];if(m)RM()[rk(nr)]=sw?{...m,va:m.vb,vb:m.va}:m};
+const dropR=ref=>{if(!JX.guardBaseRel(ref))return;const[s,i]=ref.split(':'),r=src(ref);if(!r)return;delete RM()[rk(r)];if(s==='b'){my.relGone.push(r.slice(0,3).join());baseRel.splice(+i,1)}else my.rel.splice(+i,1)};
 const kill=id=>{my.gone.push(id);for(const A of[base,my.chars]){const i=A.findIndex(c=>c.id===id);if(i>=0)A.splice(i,1)}for(let i=baseRel.length;i--;)if(baseRel[i][0]===id||baseRel[i][1]===id){my.relGone.push(baseRel[i].slice(0,3).join());baseRel.splice(i,1)}my.rel=my.rel.filter(r=>r[0]!==id&&r[1]!==id);save()};
 const shrink=(f,m,cb)=>{const im=new Image;im.onload=()=>{const s=Math.min(1,(m<900?1600:2560)/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);(g=>{g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,cv.width,cv.height)})(cv.getContext('2d'));URL.revokeObjectURL(im.src);cb(cv.toDataURL('image/jpeg',.92))};im.src=URL.createObjectURL(f)};
 const FL=TB.flatMap(x=>x[1]).filter((k,i,a)=>a.indexOf(k)===i);
-pages.admin=(p=>()=>{const h=p();if(!h.includes('data-sv'))return h;const c=by(eid)||chars()[0];if(!c)return h;eid=c.id;const bg=hex(CF().bg);
+adminStage('char-editor',h=>{if(!h.includes('data-sv'))return h;const c=by(eid)||chars()[0];if(!c)return h;eid=c.id;const bg=hex(CF().bg);
 const theme=`<div class="g f"><h3>🎨 ${X('Background color','สีพื้นหลัง','背景色')}</h3><div class="row"><input type="color" id="bgp" value="${bg||'#eef2f6'}" aria-label="color"><input id="bgx" value="${bg}" placeholder="#RRGGBB" maxlength="7" size="9" aria-label="hex"><button data-qbg="">${X('Reset','คืนค่าเดิม','初期化')}</button></div><div class="row">${PS.map(x=>`<button data-qbg="${x}" style="background:${x};width:34px;height:34px;padding:0" aria-label="${x}"></button>`).join('')}</div><small>${X('Type a color code such as #FFF3E0','พิมพ์รหัสสี เช่น #FFF3E0 หรือเลือกจากแผ่นสี','#FFF3E0 のようにコードを入力')}</small></div>`;
 const chips=`<div class="g"><p><b>${X('Tap a character to edit','แตะชื่อตัวละครเพื่อแก้ไข','キャラをタップして編集')}</b></p><div class="row">${chars().map(x=>`<button class="chip ${x.id===c.id?'on':''}" data-qe="${x.id}">${nm(x)}</button>`).join('')}<button data-qnew>＋ ${X('New character','เพิ่มตัวละคร','キャラ追加')}</button></div></div>`;
 const fl=(k,l)=>`<label class="row"><input type="checkbox" data-fl="${k}" ${c[k]?'checked':''}> ${l}</label>`;
 const ed=`<div class="g f"><div class="row">${pt(c)}<div class="f"><h3>${nm(c)}</h3><input type="file" accept="image/*" id="por2" aria-label="portrait"><button data-qpd>${X('Remove portrait','ลบรูปโปรไฟล์','画像を削除')}</button></div></div><small>${X('Auto-saves · editing language: ','บันทึกอัตโนมัติ · กำลังแก้ภาษา: ','自動保存・編集中の言語：')}${['English','ไทย','日本語'][L]}</small><div class="row">${[0,1,2].map(i=>`<input data-n="${i}" value="${esc(c.n[i])}" placeholder="${['EN','ไทย','日本語'][i]}" size="14">`).join('')}</div><div class="row">${fl('oc','OC')}${fl('dead',w('dead'))}<select data-qsx><option value="">—</option><option value="f" ${c.sex==='f'?'selected':''}>${w('female')}</option><option value="m" ${c.sex==='m'?'selected':''}>${w('male')}</option></select></div>${FL.map(k=>`<label>${w(k)}<textarea rows="2" data-f="${k}">${esc(t(c[k])||'')}</textarea></label>`).join('')}</div>`;
 const rel=`<div class="g f"><h3>${X('Relationships','ความสัมพันธ์','関係')}</h3>${rows(c).map(([ref,r])=>{const a=by(r[0]),b=by(r[1]),m=RM()[rk(r)]||{},ft=X('feels toward','รู้สึกต่อ','→');return`<div class="g f"><div class="row"><b>${nm(a)}</b><button data-qsw="${ref}">⇄</button><b>${nm(b)}</b>${r[3]==='au'?'<span class="tag">AU</span>':''}</div><label>${X('Type','ประเภท','種類')}<select data-rk="${ref}">${kopt(r[2])}</select></label><label>${nm(a)} ${ft} ${nm(b)}<select data-rm="${ref}|va">${vopt(VW,m.va)}</select></label><label>${nm(b)} ${ft} ${nm(a)}<select data-rm="${ref}|vb">${vopt(VW,m.vb)}</select></label><label>${X('Status','สถานะความสัมพันธ์','状態')}<select data-rm="${ref}|st">${vopt(ST,m.st)}</select></label><label>${X('Turning point','จุดเปลี่ยนสำคัญ','転機')}<textarea rows="2" data-rm="${ref}|tp">${esc(m.tp||'')}</textarea></label><button data-qrd="${ref}">${w('del')}</button></div>`}).join('')}<div class="row"><select id="rao">${chars().filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}">${nm(x)}</option>`).join('')}</select><select id="rak">${kopt('friend')}</select><button data-qra>＋ ${X('Add','เพิ่ม','追加')}</button></div></div>`;
 const pc=`<div class="g f"><h3>${X('Images','รูปภาพของตัวละคร','画像')}</h3><div class="grid">${my.pics.map((q,i)=>[q,i]).filter(([q])=>q.who===c.id).map(([q,i])=>`<div class="g f"><img src="${esc(q.src)}" alt=""><textarea rows="1" data-qpc="${i}" placeholder="${w('desc')}">${esc(q.text)}</textarea><button data-qpx="${i}">${w('del')}</button></div>`).join('')}</div><input type="file" accept="image/*" multiple id="pic2" aria-label="images"></div>`;
-return theme+chips+ed+rel+pc+`<p><button data-qkill>${w('del')} ${X('this character','ตัวละครนี้','このキャラ')}</button></p><details id="adv" class="g"><summary>${X('Advanced (parents, timeline, files, notes, reset)','ขั้นสูง (พ่อแม่ ไทม์ไลน์ แฟ้มลับ ประกาศ รีเซ็ต)','詳細設定')}</summary>${h}</details>`})(pages.admin);
+return theme+chips+ed+rel+pc+`<p><button data-qkill>${w('del')} ${X('this character','ตัวละครนี้','このキャラ')}</button></p><details id="adv" class="g"><summary>${X('Advanced (parents, timeline, files, notes, reset)','ขั้นสูง (พ่อแม่ ไทม์ไลน์ แฟ้มลับ ประกาศ รีเซ็ต)','詳細設定')}</summary>${h}</details>`});
 const pf2=profile;profile=function(c){let x='';if(tab===4){const li=rows(c).map(([,r])=>{const m=RM()[rk(r)];if(!m||!(m.va||m.vb||m.st||m.tp))return'';const me=r[0]===c.id,o=by(me?r[1]:r[0]),a=me?m.va:m.vb,b=me?m.vb:m.va,L2=(l,v)=>v?`<br>${l}: ${esc(w(v))}`:'';return`<li><a href="#profile-${o.id}">${nm(o)}</a> · ${esc(w(r[2]))}${L2(X('Feels','มองเขาว่า','見方'),a)}${L2(X('Seen as','เขามองเราว่า','相手から'),b)}${L2(X('Status','สถานะ','状態'),m.st)}${m.tp?`<br>${X('Turning point','จุดเปลี่ยน','転機')}: ${esc(m.tp)}`:''}</li>`}).join('');if(li)x=`<div class="g"><h3>${X('Relationship details','รายละเอียดความสัมพันธ์','関係の詳細')}</h3><ul>${li}</ul></div>`}
 return`<p class="qe"><button data-qe="${c.id}">✎ ${X('Edit this character','แก้ไขตัวละครนี้','編集')}</button></p>`+pf2(c)+x};
-const r1=render;render=function(){r1();applyBg();const a=$('#adv');if(a){document.querySelector('#adv #eid')?.closest('.g')?.remove();const v=$('#vl')?.closest('.g');if(v&&!a.contains(v))a.append(v)}};
+afterRender('bg-adv',()=>{applyBg();const a=$('#adv');if(a){document.querySelector('#adv #eid')?.closest('.g')?.remove();const v=$('#vl')?.closest('.g');if(v&&!a.contains(v))a.append(v)}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
 if(el.id==='por2'&&el.files[0])shrink(el.files[0],400,u=>{patch(eid,{img:u});render()});
 else if(el.id==='pic2'&&el.files.length){const F=[...el.files];let n=F.length;F.forEach(f=>shrink(f,900,u=>{my.pics.push({src:u,c:'Illustrations',credit:'',text:'',who:eid});if(!--n){save();render()}}))}
@@ -408,16 +729,16 @@ const c2=c=>{const h=card(c),o=c.owner?`<p><small>${X('Owner','เจ้าข�
 list=function(){return chars().filter(c=>(pg==='all'||gOf(c)===pg)&&(ft===''||!!c.oc===(ft==='1'))&&(c.n.join(' ')+t(c.rank)+(c.owner||'')).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>String(so==='name'?t(a.n):t(a.rank)).localeCompare(String(so==='name'?t(b.n):t(b.rank)))).map(c2).join('')};
 const pp=pages.personnel;pages.personnel=()=>`<div class="row">${[['all',X('All','ทั้งหมด','すべて')],...LS().map(l=>[l.id,l.n])].map(([k,n])=>`<button class="chip ${pg===k?'on':''}" data-qg="${esc(k)}">${esc(n)} (${k==='all'?chars().length:chars().filter(c=>gOf(c)===k).length})</button>`).join('')}</div>`+pp();
 const newChar=g=>{const id='c'+Date.now();my.chars.push({id,n:['New character','ตัวละครใหม่','新キャラ'],oc:1,g:0,sex:'',grp:g});eid=id;tab=0;save();location.hash='#profile-'+id;render()};
-const pa2=pages.admin;pages.admin=()=>{let h=pa2();if(!h.includes('id="adv"'))return h;const c=by(eid);if(!c)return h;const cur=gOf(c);
+adminStage('char-extras',h=>{if(!h.includes('id="adv"'))return h;const c=by(eid);if(!c)return h;const cur=gOf(c);
 const grp=`<div class="g f"><h3>${nm(c)} · ${X('List & owner','รายชื่อและเจ้าของ','リストと作者')}</h3><label>${X('List','หมวดหมู่รายชื่อ','リスト')}<select data-qgrp>${LS().map(l=>`<option value="${esc(l.id)}" ${l.id===cur?'selected':''}>${esc(l.n)}</option>`).join('')}</select></label><label>${X('Owner / co-creator (friends’ OCs)','เจ้าของ / คู่โค (กรณี OC เพื่อน)','作者・共作者')}<input data-qow value="${esc(c.owner||'')}"></label><button data-qdup>⧉ ${X('Duplicate character','คัดลอกตัวละคร','複製')}</button></div>`;
 const lm=`<div class="g f"><h3>${X('Character lists','รายชื่อตัวละคร','キャラリスト')}</h3>${LS().map(l=>`<div class="row"><input data-ln="${esc(l.id)}" value="${esc(l.n)}" size="20"><small>${chars().filter(c=>gOf(c)===l.id).length}</small><button data-qla="${esc(l.id)}">＋ ${X('Character','ตัวละคร','キャラ')}</button>${l.id==='mine'?'':`<button data-qld="${esc(l.id)}">${w('del')}</button>`}</div>`).join('')}<div class="row"><input id="nl" placeholder="${X('New list name','ชื่อรายชื่อใหม่','新しいリスト名')}"><button data-qlnew>＋ ${X('Create list','สร้างรายชื่อ','リスト作成')}</button></div></div>`;
 const kt=`<div class="g f"><h3>${X('Custom relationship types','เพิ่มประเภทความสัมพันธ์เอง','関係の種類を追加')}</h3>${CK().map((k,i)=>`<div class="row"><b>${esc(k.n)}</b><button data-qkd="${i}">${w('del')}</button></div>`).join('')}<div class="row"><input id="nk" placeholder="${X('e.g. Fellow cadet','เช่น เพื่อนร่วมรุ่น','例：同期')}"><button data-qkn>＋ ${X('Add','เพิ่ม','追加')}</button></div></div>`;
 const st=`<div class="g f"><h3>⚙️ ${X('Site','ตั้งค่าเว็บไซต์','サイト')}</h3><label>${X('Site name','ชื่อเว็บไซต์','サイト名')}<input data-cf="title" value="${esc(CF().title||'')}" placeholder="JAKDF Personnel Archive"></label><label>${X('Accent color code','รหัสสีเน้น','アクセント色')}<input data-cf="ac" value="${esc(CF().ac||'')}" placeholder="#A53B3B" maxlength="7"></label><label>${X('Text size','ขนาดตัวอักษร','文字サイズ')}<select data-cf="fs">${[['','ปกติ','Normal','標準'],['13','เล็ก','Small','小'],['17','ใหญ่','Large','大']].map(([v,th,en,ja])=>`<option value="${v}" ${(CF().fs||'')===v?'selected':''}>${X(en,th,ja)}</option>`).join('')}</select></label></div>`;
 const bk=`<div class="g f"><h3>💾 ${X('Backup','สำรอง / กู้คืนข้อมูล','バックアップ')}</h3><div class="row"><button data-qbx>⬇ ${X('Download backup','ดาวน์โหลดไฟล์สำรอง','保存')}</button><label>⬆ ${X('Restore from file','กู้คืนจากไฟล์','復元')} <input type="file" accept=".json,application/json" id="bki"></label></div></div>`;
 const k=h.indexOf('<div class="g f"><div class="row"><div class="pt2"');h=k<0?grp+h:h.slice(0,k)+grp+h.slice(k);
-return h.replace('<details id="adv"',lm+kt+st+bk+'<details id="adv"')};
+return h.replace('<details id="adv"',lm+kt+st+bk+'<details id="adv"')});
 const applyCfg=()=>{const c=CF();let s=document.getElementById('cfcss');if(!s)document.head.append(s=Object.assign(document.createElement('style'),{id:'cfcss'}));const a=hex(c.ac);s.textContent=(a?`body{--red:${a}}`:'')+(+c.fs?`body{font-size:${+c.fs}px}`:'');const h=document.querySelector('header h2');if(h)h.textContent=c.title||'JAKDF Personnel Archive';document.title=c.title||'JAKDF Personnel Archive'};
-const r2=render;render=function(){r2();applyCfg()};
+afterRender('cfg',()=>{applyCfg()});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
 if('qgrp'in d){patch(eid,{grp:el.value});render()}
 else if('qow'in d)patch(eid,{owner:el.value.trim()});
@@ -432,8 +753,8 @@ else if('qla'in d)newChar(d.qla);
 else if('qdup'in d){const c=by(eid),id='c'+Date.now(),n=JSON.parse(JSON.stringify({...c,id}));n.n=n.n.map(x=>x+' (copy)');my.chars.push(n);eid=id;save();render()}
 else if('qkn'in d){const n=$('#nk').value.trim();if(n){const id='k'+Date.now();CK().push({id,n});W[id]=[n,n,n];save();render()}}
 else if('qkd'in d){CK().splice(+d.qkd,1);save();render()}
-else if('qbx'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(my)],{type:'application/json'}));a.download='jakdf-backup-'+new Date().toISOString().slice(0,10)+'.json';const fn=a.download,data=new Blob([JSON.stringify(my)],{type:'application/json'});claude.use('downloads').then(d=>d?d.save({filename:fn,data}):a.click()).catch(()=>{})}});
-const AH='04167c3d797e0c8a522a4347ca2b976d7dac0a425934ef1eab30c371da0d3322',isAdm=()=>{try{return localStorage.getItem('jakdf-adm')===AH}catch(e){return false}},VK={child:'parent',adoptchild:'adopt'},OP=new Set,tri3=s=>[s,s,s],ph=(e,th,ja)=>X(e,th,ja);
+else if('qbx'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(my)],{type:'application/json'}));a.download='jakdf-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove()}});
+const isAdm=()=>!!(window.JX&&JX.isAdm()),VK={child:'parent',adoptchild:'adopt'},OP=new Set,tri3=s=>[s,s,s],ph=(e,th,ja)=>X(e,th,ja);
 if(CF().tmig)baseTime.length=0;if(CF().fmig)baseFiles.length=0;
 const migT=()=>{if(!CF().tmig){my.time=baseTime.map(e=>JSON.parse(JSON.stringify(e))).concat(my.time);baseTime.length=0;CF().tmig=1;save()}},migF=()=>{if(!CF().fmig){my.files=baseFiles.map(e=>JSON.parse(JSON.stringify(e))).concat(my.files);baseFiles.length=0;CF().fmig=1;save()}};
 const rta=n=>Math.min(10,Math.max(2,Math.ceil(String(n||'').length/38)));
@@ -443,20 +764,20 @@ const allRels=()=>[...baseRel.map((r,i)=>['b:'+i,r]),...my.rel.map((r,i)=>['m:'+
 const relAdmin=()=>{const o=chars().map(x=>`<option value="${x.id}">${nm(x)}</option>`).join('');return`<div class="g f"><h3>${X('Add relationship','เพิ่มความสัมพันธ์','関係を追加')}</h3><div class="row"><select id="ra1">${window.rvSel?o.replace('value="'+window.rvSel+'"','value="'+window.rvSel+'" selected'):o}</select><span>${X('is','เป็น','は')}</span><select id="rk2">${kopt('friend')}</select><span>${X('of','ของ','の')}</span><select id="ra2">${o}</select><button data-qra2>＋</button></div></div><h3>${window.rvSel&&by(window.rvSel)?nm(by(window.rvSel))+' — ':''}${X('All relationships','ความสัมพันธ์ทั้งหมด (แตะเพื่อแก้)','すべての関係')}</h3>${window.rvSel?`<p><button data-rvx>${X('Show everyone','แสดงของทุกคน','全員を表示')}</button></p>`:''}`+allRels().filter(x=>!window.rvSel||window.rvSel===x[1][0]||window.rvSel===x[1][1]).map(x=>relRow(x)).join('')};
 const pic4=c=>`<div class="grid">${my.pics.map((q,i)=>[q,i]).filter(([q])=>q.who===c.id).map(([q,i])=>`<div class="g f"><img src="${esc(q.src)}" alt=""><textarea rows="1" data-qpc="${i}" placeholder="${w('desc')}">${esc(q.text)}</textarea><button data-qpx="${i}">${w('del')}</button></div>`).join('')}</div><input type="file" accept="image/*" multiple id="pic2" aria-label="images">`;
 const pf4=profile;let kid='';
-profile=function(c){if(!isAdm())return pf4(c);eid=kid=c.id;const fl=(k,l)=>`<label class="row"><input type="checkbox" data-fl="${k}" ${c[k]?'checked':''}> ${l}</label>`,cur=gOf(c);
+profile=function(c){if(!(window.JX&&JX.canChar(c)))return pf4(c);eid=kid=c.id;const fl=(k,l)=>`<label class="row"><input type="checkbox" data-fl="${k}" ${c[k]?'checked':''}> ${l}</label>`,cur=gOf(c);
 const head=`<div class="g f"><div class="row">${pt(c)}<div class="f"><input type="file" accept="image/*" id="por2" aria-label="portrait"><button data-qpd>${X('Remove portrait','ลบรูปโปรไฟล์','画像を削除')}</button></div></div><div class="row">${[0,1,2].map(i=>`<input data-n="${i}" value="${esc(c.n[i])}" placeholder="${['EN','ไทย','日本語'][i]}" size="14">`).join('')}</div><div class="row">${fl('oc','OC')}${fl('dead',w('dead'))}<select data-qsx><option value="">—</option><option value="f" ${c.sex==='f'?'selected':''}>${w('female')}</option><option value="m" ${c.sex==='m'?'selected':''}>${w('male')}</option></select><select data-qgrp>${LS().map(l=>`<option value="${esc(l.id)}" ${l.id===cur?'selected':''}>${esc(l.n)}</option>`).join('')}</select></div><label>${X('Owner / co-creator','เจ้าของ / คู่โค (ถ้ามี)','作者・共作者')}<input data-qow value="${esc(c.owner||'')}"></label><small>JAKDF-${esc(c.id.toUpperCase())} · ${X('Auto-saves · editing language: ','บันทึกอัตโนมัติ · กำลังแก้ภาษา: ','自動保存・言語：')}${['English','ไทย','日本語'][L]}</small></div>`;
 const tabs=`<div class="tabs" role="tablist">${TB.map((x,i)=>`<button role="tab" aria-selected="${i===tab}" data-tab="${i}">${t(x[0])}</button>`).join('')}</div>`;
 let body;if(tab===4)body=famBlock(c)+rows(c).map(x=>relRow(x,c.id)).join('')+`<div class="row"><b>${nm(c)}</b><span>${X('is','เป็น','は')}</span><select id="rak">${kopt('friend')}</select><span>${X('of','ของ','の')}</span><select id="rao">${chars().filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}">${nm(x)}</option>`).join('')}</select><button data-qra>＋</button></div>`;
 else if(tab===5)body=pic4(c);else body=TB[tab][1].map(k=>`<label>${w(k)}<textarea rows="${rta(t(c[k]))}" data-f="${k}">${esc(t(c[k])||'')}</textarea></label>`).join('');
 return head+tabs+`<div class="g f">${body}</div><p><button data-qkill>${w('del')} ${X('this character','ตัวละครนี้','このキャラ')}</button></p>`};
-const pp3=pages.personnel;pages.personnel=()=>{const h=pp3();if(!isAdm())return h;const cu=LS().find(l=>l.id===pg);return`<div class="g f"><div class="row"><button data-qla="${pg==='all'?'mine':pg}">＋ ${X('Add character','เพิ่มตัวละคร','キャラ追加')}</button><input id="nl" placeholder="${X('New list name','ชื่อรายชื่อใหม่','新リスト名')}"><button data-qlnew>＋ ${X('Create list','สร้างรายชื่อ','リスト作成')}</button></div>${cu?`<div class="row"><input data-ln="${esc(cu.id)}" value="${esc(cu.n)}">${cu.id==='mine'?'':`<button data-qld="${esc(cu.id)}">${w('del')} ${X('list','รายชื่อนี้','リスト')}</button>`}</div>`:''}</div>`+h};
-const prl=pages.relations,pfm=pages.family;pages.relations=()=>isAdm()?prl()+relAdmin():prl();pages.family=()=>isAdm()?pfm()+relAdmin():pfm();
+const pp3=pages.personnel;pages.personnel=()=>{const h=pp3();if(!(window.JX&&JX.isUser()))return h;const cu=LS().find(l=>l.id===pg);return`<div class="g f"><div class="row"><button data-qla="${pg==='all'?'mine':pg}">＋ ${X('Add character','เพิ่มตัวละคร','キャラ追加')}</button><input id="nl" placeholder="${X('New list name','ชื่อรายชื่อใหม่','新リスト名')}"><button data-qlnew>＋ ${X('Create list','สร้างรายชื่อ','リスト作成')}</button></div>${cu?`<div class="row"><input data-ln="${esc(cu.id)}" value="${esc(cu.n)}">${cu.id==='mine'?'':`<button data-qld="${esc(cu.id)}">${w('del')} ${X('list','รายชื่อนี้','リスト')}</button>`}</div>`:''}</div>`+h};
+const prl=pages.relations,pfm=pages.family;const relUI=()=>{const h=relAdmin();if(JX.isAdm())return h;const i=h.indexOf('</div></div><h3>');return i<0?h:h.slice(0,i+12)};pages.relations=()=>JX.isUser()?prl()+relUI():prl();pages.family=()=>JX.isUser()?pfm()+relUI():pfm();
 const ptl=pages.timeline;pages.timeline=()=>{if(!isAdm())return ptl();migT();return`<div class="g f"><div class="row"><input id="tna" placeholder="${X('Year / age','ปี / อายุ','年／年齢')}" size="8"><input id="tnt" placeholder="${X('Event','เหตุการณ์','出来事')}" size="24"><button data-qtadd>＋ ${X('Add','เพิ่ม','追加')}</button></div></div>`+my.time.map((e,i)=>`<div class="g f"><div class="row"><input data-ta="${i}" value="${esc(e[0])}" size="8"><input data-tg="${i}" value="${esc(t(e[2]))}" size="12" placeholder="${X('Tag','แท็ก','タグ')}"><button data-qtm="${i}:-1">↑</button><button data-qtm="${i}:1">↓</button><button data-qtd="${i}">${w('del')}</button></div><textarea rows="${rta(t(e[1]))}" data-tx="${i}">${esc(t(e[1]))}</textarea></div>`).join('')};
 const pfl=pages.files,LV=['CONFIDENTIAL','RESTRICTED','TOP SECRET'];pages.files=()=>{if(!isAdm())return pfl();migF();return`<div class="g f"><div class="row"><select id="fna">${LV.map(x=>`<option>${x}</option>`).join('')}</select><input id="fnt" placeholder="${X('Title','หัวข้อ','見出し')}"><button data-qfadd>＋ ${X('Add','เพิ่ม','追加')}</button></div></div>`+my.files.map((f,i)=>`<div class="g f"><div class="row"><select data-fv="${i}">${LV.map(x=>`<option ${x===f[0]?'selected':''}>${x}</option>`).join('')}</select><button data-qfm="${i}:-1">↑</button><button data-qfm="${i}:1">↓</button><button data-qfd="${i}">${w('del')}</button></div><input data-ft="${i}" value="${esc(t(f[1]))}"><textarea rows="${rta(t(f[2]))}" data-fb="${i}">${esc(t(f[2]))}</textarea></div>`).join('')};
 const po=pages.owner;pages.owner=()=>{if(!isAdm())return po();if(!my.owner){my.owner=JSON.parse(JSON.stringify(OWN0));save()}return`<p class='own-lead'>${t(OWL)}</p>`+my.owner.map((s,i)=>`<div class="g f"><div class="row"><label class="row"><input type="checkbox" data-oo="${i}|on" ${s.on?'checked':''}> ${X('Show','แสดง','表示')}</label><button data-qom="${i}:-1">↑</button><button data-qom="${i}:1">↓</button><button data-qod="${i}">${w('del')}</button></div><input data-oo="${i}|t" value="${esc(t(s.t))}"><textarea rows="${rta(t(s.b))+2}" data-oo="${i}|b">${esc(t(s.b))}</textarea></div>`).join('')+`<button data-qoadd>＋ ${X('Add section','เพิ่มหัวข้อ','見出し追加')}</button>`};
 const GC=['Illustrations','Reference Sheets','Outfits','Expressions','Comics','Fanart','AU'],pgl=pages.gallery;pages.gallery=()=>{const h=pgl();if(!isAdm())return h;return`<div class="g f"><div class="row"><select id="gc3">${GC.map(c=>`<option>${c}</option>`).join('')}</select><input type="file" accept="image/*" multiple id="pic3" aria-label="images"></div></div>`+h+my.pics.map((p,i)=>`<details class="g f"><summary>${esc(p.text)||'#'+(i+1)}</summary><img src="${esc(p.src)}" alt=""><label>${w('desc')}<textarea rows="2" data-k="pic:${i}:text">${esc(p.text)}</textarea></label><label>${w('credit')}<input data-k="pic:${i}:credit" value="${esc(p.credit)}"></label><select data-k="pic:${i}:c">${GC.map(c=>`<option ${c===p.c?'selected':''}>${c}</option>`).join('')}</select><select data-k="pic:${i}:who"><option value="">—</option>${chars().map(x=>`<option value="${x.id}" ${x.id===p.who?'selected':''}>${nm(x)}</option>`).join('')}</select><button data-qpx="${i}">${w('del')}</button></details>`).join('')};
-const pa4=pages.admin;pages.admin=()=>{const h=pa4();if(!isAdm()||!h.includes('id="adv"'))return h;const th=h.slice(0,h.indexOf('<div class="g"><p><b>')),i=h.indexOf('<div class="g f"><h3>⚙️'),j=h.indexOf('<details id="adv"');return`<p>${X('Edit characters, relationships and text directly on each page. This page is only for colors, site settings and the visitor log.','แก้ไขตัวละคร ความสัมพันธ์ และข้อความได้ที่หน้านั้นๆ โดยตรง หน้านี้มีแค่สี การตั้งค่าเว็บ และประวัติการเข้าชม','編集は各ページで直接行えます。ここは色・サイト設定・閲覧履歴のみです。')}</p>`+th+`<div id="vlhold">${h.slice(j)}</div>`+h.slice(i,j)+`<div class="g f"><button data-qreset>${X('Reset all edits','รีเซ็ตการแก้ไขทั้งหมด','編集をリセット')}</button></div>`};
-const r3=render;render=function(){r3();const hd=$('#vlhold');if(hd){const v=$('#vl')?.closest('.g');if(v)hd.before(v);hd.remove()}};
+adminStage('admin-layout',h=>{if(!isAdm()||!h.includes('id="adv"'))return h;const th=h.slice(0,h.indexOf('<div class="g"><p><b>')),i=h.indexOf('<div class="g f"><h3>⚙️'),j=h.indexOf('<details id="adv"');return`<p>${X('Edit characters, relationships and text directly on each page. This page is only for colors, site settings and the visitor log.','แก้ไขตัวละคร ความสัมพันธ์ และข้อความได้ที่หน้านั้นๆ โดยตรง หน้านี้มีแค่สี การตั้งค่าเว็บ และประวัติการเข้าชม','編集は各ページで直接行えます。ここは色・サイト設定・閲覧履歴のみです。')}</p>`+th+`<div id="vlhold">${h.slice(j)}</div>`+h.slice(i,j)+`<div class="g f"><button data-qreset>${X('Reset all edits','รีเซ็ตการแก้ไขทั้งหมด','編集をリセット')}</button></div>`});
+afterRender('vl-hold',()=>{const hd=$('#vlhold');if(hd){const v=$('#vl')?.closest('.g');if(v)hd.before(v);hd.remove()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.ref)d.open?OP.add(d.dataset.ref):OP.delete(d.dataset.ref)},true);
 const mv=(A,s)=>{const[i,m]=s.split(':').map(Number),j=i+m;if(j>=0&&j<A.length){[A[i],A[j]]=[A[j],A[i]];save();render()}};
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
@@ -480,16 +801,11 @@ else if('qkill'in d&&!chars().some(c=>c.id===kid))location.hash='#personnel';
 else if('qreset'in d){if(!d.ok){d.ok=1;b.textContent+=' ?';return}my.edit={};my.gone=[];my.relGone=[];my.ov={};save();location.reload()}});
 
 /* ===== 1) แผนผังครอบครัวแยกจากหน้าบุคลากร ===== */
-const TK=['n','g','sex','img','dead','oc'];
-const snapTree=()=>{my.tr={c:Object.fromEntries(chars().map(c=>[c.id,JSON.parse(JSON.stringify(Object.fromEntries(TK.map(k=>[k,c[k]??null]))))])),r:JSON.parse(JSON.stringify(rels()))};save()};
-if(!my.tr)snapTree();
+const TK=['n','g','sex','dead','oc'];
+const snapTree=(persist=true)=>{my.tr={c:Object.fromEntries(chars().map(c=>[c.id,JSON.parse(JSON.stringify(Object.fromEntries(TK.map(k=>[k,c[k]??null]))))])),r:JSON.parse(JSON.stringify(rels()))};if(persist)save()};
+if(!my.tr)snapTree();window.JX&&(JX.snapTree=()=>snapTree(false));
 const tree0=tree;
-tree=function(){
-  const br=baseRel.slice(),mr=my.rel,mp=my.par,old=[];
-  chars().forEach(c=>{const z=my.tr.c[c.id];if(z){old.push([c,Object.fromEntries(TK.map(k=>[k,c[k]]))]);TK.forEach(k=>{if(k!=='img')c[k]=z[k]??undefined})}});
-  baseRel.splice(0,baseRel.length,...my.tr.r);my.rel=[];my.par={};
-  try{return tree0()}finally{baseRel.splice(0,baseRel.length,...br);my.rel=mr;my.par=mp;old.forEach(([c,o])=>Object.assign(c,o))}
-};
+tree=function(){if(!my.tr)return tree0();treeCtx=my.tr;try{return tree0()}finally{treeCtx=null}};
 const fam0=pages.family;
 pages.family=()=>(isAdm()?`<div class="row"><button data-tsync>${['Update tree from latest data','อัปเดตแผนผังจากข้อมูลล่าสุด','最新データを家系図に反映'][L]}</button></div>`:'')+fam0();
 
@@ -575,8 +891,8 @@ dialog{border-radius:0!important;border:1px solid var(--edge)!important;border-t
 </style>
 <script type="text/plain" data-boot>
 (()=>{
-const AH='04167c3d797e0c8a522a4347ca2b976d7dac0a425934ef1eab30c371da0d3322',CODE=['en','th','ja'];
-const adm=()=>{try{return localStorage.getItem('jakdf-adm')===AH}catch(e){return false}};
+const CODE=['en','th','ja'];
+const adm=()=>!!(window.JX&&JX.isAdm());
 const T3=(a,b,c)=>[a,b,c][L];
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const cfg=()=>rd('jakdf-tr',{}),setCfg=o=>{try{localStorage.setItem('jakdf-tr',JSON.stringify({...cfg(),...o}))}catch(e){}};
@@ -616,7 +932,7 @@ window.TR={sched,run,scan,
  put(a,o,l,s){if(!on()||!adm()||!s||o[l]===s)return a;man.add(l+'|'+s);try{localStorage.setItem('jakdf-trm',JSON.stringify([...man].slice(-800)))}catch(e){}const mn=minor(o[l]||'',s);[0,1,2].forEach(j=>{if(j===l)return;const c=a[j];if(c===o[l]||c===''||c==null||c===cache[kk(l,j,o[l])]||(!mn&&!man.has(j+'|'+c)))a[j]=s});return a}};
 /* admin panel */
 const panel=()=>{const c=cfg(),n=scan().filter(i=>!cache[i.key]).length;return`<div class="g f"><h3>🌐 ${T3('Auto-translate','แปลภาษาอัตโนมัติ','自動翻訳')}</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="trOn"${on()?' checked':''}> ${T3('Translate the other two languages when I save','แปลเป็นอีก 2 ภาษาให้อัตโนมัติเมื่อบันทึก','保存時に他の2言語へ自動翻訳')}</label><small>${T3('Text you edit by hand in another language is never overwritten. Auto translation can be imperfect — review and edit it by switching language.','ข้อความที่คุณแก้เองในภาษาอื่นจะไม่ถูกทับ การแปลอัตโนมัติอาจไม่สมบูรณ์ ตรวจแล้วแก้ได้โดยสลับภาษาแล้วแก้ไข','手動で編集した他言語の文は上書きされません。自動翻訳は不完全な場合があります。')}</small><label>${T3('Your own translation API URL (optional)','URL ของ API แปลภาษาของคุณเอง (ไม่บังคับ)','独自の翻訳API URL（任意）')}<input id="trUrl" placeholder="https://…" value="${esc(c.url||'')}"></label><label>${T3('Email for MyMemory (optional, raises the free daily limit)','อีเมลสำหรับ MyMemory (ไม่บังคับ เพิ่มโควตาฟรีต่อวัน)','MyMemory用メール（任意・無料枠が増えます）')}<input id="trMail" type="email" value="${esc(c.mail||'')}"></label><div class="row"><button data-trall>${T3('Translate everything pending now','แปลข้อความที่ยังไม่แปลทั้งหมดตอนนี้','未翻訳をすべて今すぐ翻訳')}</button><small id="trStat">${T3('Waiting for translation: ','รอแปล: ','翻訳待ち: ')}${n}</small></div></div>`};
-const pa=pages.admin;pages.admin=()=>{const h=pa();return adm()?h+panel():h};
+adminStage('translate',h=>adm()?h+panel():h);
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='trOn'){setCfg({on:el.checked});if(el.checked)sched(true)}else if(el.id==='trUrl')setCfg({url:el.value.trim()});else if(el.id==='trMail')setCfg({mail:el.value.trim()})});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-trall]');if(b){lastFail=0;run(true)}});
 if(adm())setTimeout(()=>sched(),2500);
@@ -626,7 +942,7 @@ if(adm())setTimeout(()=>sched(),2500);
 <script type="text/plain" data-boot>
 (()=>{
 const AH='04167c3d797e0c8a522a4347ca2b976d7dac0a425934ef1eab30c371da0d3322';
-const adm=()=>{try{return localStorage.getItem('jakdf-adm')===AH}catch(e){return false}};
+const adm=()=>!!(window.JX&&JX.isAdm());
 const T=(a,b,c)=>[a,b,c][L];
 const CFG=()=>{my.edit=my.edit||{};return my.edit._cfg||(my.edit._cfg={})};
 const CATS=[['fam','Family','ครอบครัว','家族','#4f7cac',['parent','child','adoptchild','sib','grand','uncle','cousin','clan','adopt','guard','chosen']],
@@ -709,9 +1025,6 @@ render();
 (()=>{
 const real=(()=>{try{return window.localStorage}catch(e){return null}})(),mem=new Map();
 let idb=null,chain=Promise.resolve(),warned=0,pub={},pt=0;
-const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pub)],{type:'application/json'}));a.download='site-data.json';document.body.appendChild(a);a.click();a.remove()};
-const sdb={doc:p=>({get:async()=>({exists:false,data:()=>({})}),set:async d=>{if(!p.startsWith('site/'))return;pub[p.slice(5)]=d.v;clearTimeout(pt);pt=setTimeout(dl,400)}})};
-window.claude={use:n=>n==='db'?Promise.resolve(sdb):n==='downloads'?Promise.resolve(null):Promise.reject(new Error('standalone'))};
 const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('jakdf-archive',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'))});
 const run=(m,f)=>new Promise((ok,no)=>{const t=idb.transaction('kv',m);let o;t.oncomplete=()=>ok(o);t.onerror=t.onabort=()=>no(t.error);o=f(t.objectStore('kv'))});
 const fail=()=>{if(warned++)return;try{window.alertBox('<p>⚠ บันทึกลงเบราว์เซอร์ไม่สำเร็จ (พื้นที่เต็มหรือโหมดส่วนตัว) กรุณากดสำรองข้อมูลทันที<br>⚠ Save failed — please export a backup now.</p>')}catch(e){}};
@@ -723,7 +1036,6 @@ const shim={getItem:k=>mem.has(k)?mem.get(k):null,setItem(k,v){k=String(k);v=Str
   Object.defineProperty(window,'localStorage',{configurable:true,get:()=>shim});
   navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
  }catch(e){idb=null}
- try{if(!/^https?:/.test(location.protocol))throw 0;const r=await fetch('site-data.json',{cache:'no-store'});if(r.ok&&!mem.get('jakdf-adm')){const o=await r.json(),cur=JSON.parse(mem.get('jakdf')||'{}');for(const k in o)cur[k]=JSON.parse(o[k]);const v=JSON.stringify(cur);mem.set('jakdf',v);persist('jakdf',v)}}catch(e){}
  document.querySelectorAll('script[data-boot]').forEach(o=>{const n=document.createElement('script');n.textContent=o.textContent;document.body.appendChild(n)});
 })();
 })();
@@ -921,10 +1233,6 @@ const api = {
     logEvent('register', username); return { ok: true };
   },
   async login(username, password) {
-    if (false) { /* owner bypass removed: สิทธิ์ Owner มาจากฐานข้อมูลเท่านั้น */
-      try { localStorage.setItem('jakdf-adm', ADMIN_FLAG); } catch (x) {}
-      logEvent('owner-login', username); return { ok: true, owner: true };
-    }
     if (REAL) {
       const { data, error } = await sb.functions.invoke('verify-member', { body: { username, password, mode: 'login' } });
       if (error) return { error: 'errNet', detail: (error.name || '') + ': ' + (error.message || '') + (error.context && error.context.status ? ' (HTTP ' + error.context.status + ')' : '') };
@@ -1182,7 +1490,7 @@ async function gate(){const{data:{user}}=await sb.auth.getUser();if(!user)return
  if(P.status!=='enlisted'&&R[role]<2){/* กลับมาทำต่อจากขั้นที่ค้างไว้ ไม่เริ่มใหม่ */step=P.photo_path?3:(P.first_name&&P.dob&&P.height_cm?1:0);return wizard()}
  if(P.status!=='enlisted'){admin('users');return}/* บัญชีทีมงาน: เข้าหลังบ้านโดยตรง */
  closeBox();document.getElementById('jg')?.remove();
- if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');document.body.append(f)}nav()}
+ if(R[role]>=2&&!$('#jfab')){const f=Object.assign(document.createElement('button'),{id:'jfab',textContent:'⚙ Central Command'});f.onclick=()=>admin('users');{let d=document.getElementById('jxdock');if(!d){d=document.createElement('div');d.id='jxdock';document.body.append(d)}d.append(f)}}nav()}
 /* wizard */
 const inp=(k,t='text',x='',req=false)=>`<label>${esc(fl(k))}${req?' *':''}<input name="${k}" type="${t}" value="${esc(P[k])}" ${x}></label>`,
 sel=(k,o,req=false)=>`<label>${esc(fl(k))}${req?' *':''}<select name="${k}">${o.map(v=>`<option ${P[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`;
